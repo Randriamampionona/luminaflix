@@ -5,6 +5,7 @@ import AnalyticsForbidden from "@/components/analytics/forbidden";
 import { PageShell } from "@/components/layout/page-shell";
 import { checkAnalyticsAdmin } from "@/lib/analytics/admin";
 import { getAnalyticsData, resolveRange } from "@/lib/analytics/queries";
+import { getReferralStats } from "@/lib/referral/server";
 import { getShortLinkStats } from "@/lib/short-links-server";
 
 export const metadata: Metadata = {
@@ -32,14 +33,15 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
   }
 
   const range = resolveRange(await searchParams);
-  const [data, shortLinks] = await Promise.all([
+  const [data, shortLinks, referrals] = await Promise.all([
     getAnalyticsData(range),
     getShortLinkStats(range.fromDay, range.toDay),
+    getReferralStats(range.fromDay, range.toDay),
   ]);
 
   return (
     <PageShell>
-      <AnalyticsDashboard data={data} shortLinks={shortLinks} />
+      <AnalyticsDashboard data={data} shortLinks={shortLinks} referrals={referrals} />
     </PageShell>
   );
 }

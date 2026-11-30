@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   { key: "tvShows", href: "/tv-shows" },
   { key: "community", href: "/community" },
   { key: "feeds", href: "/feeds" },
+  { key: "referral", href: "/referral" },
   { key: "collections", href: "/collections" },
   { key: "comingSoon", href: "/coming-soon" },
   { key: "userRank", href: "/user-rank" },

@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ChevronLeft, Clapperboard, Info } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { SeriesDetails } from "@/action/get-kdrama-details.action";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageShell } from "@/components/layout/page-shell";
 import StreamPlayer from "@/components/player/stream-player";
@@ -14,6 +12,7 @@ import { type } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import type { MediaInteraction } from "@/lib/media-interactions";
 import type { AnimeEpisode } from "@/typing";
+import PageAd from "@/components/ads/page-ad";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -129,9 +128,7 @@ export default async function EpisodePlayView({
         </div>
       </Suspense>
 
-      <AdWrapper>
-        <NativeBannerAd />
-      </AdWrapper>
+      <PageAd />
     </PageShell>
   );
 }

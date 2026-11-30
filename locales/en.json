@@ -27,7 +27,9 @@
       "communityBrowse": "Community library",
       "communityUpload": "Share a video",
       "communityReview": "Community review",
-      "feeds": "Facebook news"
+      "feeds": "Facebook news",
+      "referral": "Watch ad-free",
+      "referralMe": "My ad-free time"
     }
   },
   "common": {
@@ -73,7 +75,8 @@
     "downloadTutorial": "Download tutorial",
     "community": "Community",
     "communityReview": "Community review",
-    "feeds": "News"
+    "feeds": "News",
+    "referral": "No ads"
   },
   "auth": {
     "signIn": "Sign in",
@@ -1735,6 +1738,10 @@
       "feeds": {
         "title": "LuminaFlix news",
         "description": "Our Facebook Page's posts right in the app: photos, videos and Reels."
+      },
+      "referral": {
+        "title": "Watch ad-free, for free",
+        "description": "Invite friends and open your daily and weekly gifts to switch every ad off, without ever paying."
       }
     }
   },
@@ -1767,5 +1774,99 @@
     "notFound": "Post not found",
     "notFoundBody": "This post doesn't exist or is no longer available.",
     "postTitle": "Post of {date}"
+  },
+  "referral": {
+    "adCta": "Remove ads for free",
+    "landing": {
+      "eyebrow": "No ads, no payment",
+      "title": "Watch",
+      "accent": "ad-free.",
+      "description": "LuminaFlix is 100% free and always will be. Ads keep us going — but you can make them disappear without ever paying: invite friends or open your gifts.",
+      "free": "No payment, ever.",
+      "waysTitle": "3 ways to earn ad-free time",
+      "ways": [
+        {
+          "title": "Invite your friends",
+          "value": "+15 min",
+          "body": "Every person who discovers LuminaFlix through your link earns you 15 ad-free minutes."
+        },
+        {
+          "title": "Daily gift",
+          "value": "+1 h",
+          "body": "Every 24 hours, open your daily gift."
+        },
+        {
+          "title": "Weekly gift",
+          "value": "+12 h",
+          "body": "Once a week, a big gift is waiting for you."
+        }
+      ],
+      "howTitle": "How it works",
+      "steps": [
+        {
+          "title": "Get your link",
+          "body": "In your space, copy your personal link or share it right away."
+        },
+        {
+          "title": "Your friends visit",
+          "body": "Each new visitor adds 15 minutes to your bank (2 visitors = 30 min)."
+        },
+        {
+          "title": "Use your time",
+          "body": "Whenever you want, tap \"Use my ad-free time\": the countdown starts and every ad disappears."
+        }
+      ],
+      "rulesTitle": "The rules",
+      "rules": [
+        "Only new visitors count: the same person counts once.",
+        "While your countdown is running, new visits don't add minutes — they count again as soon as it reaches 0.",
+        "Your own visits don't count, and at most 40 visits are counted per day.",
+        "Ad-free time works while you're signed in to your account."
+      ],
+      "ctaMe": "My ad-free space",
+      "ctaSignIn": "Sign in to start"
+    },
+    "me": {
+      "eyebrow": "Rewards",
+      "title": "My ad-free",
+      "accent": "time",
+      "description": "Invite, open your gifts, then start your ad-free time whenever you like.",
+      "activeLabel": "Ad-free for",
+      "activeHint": "Every ad on LuminaFlix is switched off during this time.",
+      "bankLabel": "Banked",
+      "bankEmpty": "Your bank is empty: invite friends or open a gift.",
+      "minutes": "{count, plural, one {# min} other {# min}}",
+      "use": "Use my ad-free time",
+      "useMore": "Add my {time} to the countdown",
+      "using": "Starting…",
+      "activated": "Here we go! No ads for {time}.",
+      "lockTitle": "Good to know",
+      "lockBody": "While your countdown is running, new visits through your link don't add minutes. They count again as soon as it reaches 00:00.",
+      "linkTitle": "Your referral link",
+      "linkHint": "Every new visitor = +15 ad-free minutes for you.",
+      "copy": "Copy",
+      "copied": "Link copied!",
+      "share": "Share",
+      "shareText": "I watch my movies and shows on LuminaFlix, it's free. Come and see:",
+      "statsTitle": "Your stats",
+      "statVisits": "Visitors",
+      "statCredited": "Earned you time",
+      "statLocked": "During a countdown",
+      "statEarned": "Minutes earned",
+      "giftsTitle": "Your gifts",
+      "daily": "Daily gift",
+      "dailyValue": "+1 h ad-free",
+      "weekly": "Weekly gift",
+      "weeklyValue": "+12 h ad-free",
+      "open": "Open",
+      "nextIn": "Available in {time}",
+      "claimed": "{value} added to your bank!",
+      "errors": {
+        "NOTHING_BANKED": "Your bank is empty.",
+        "COOLDOWN": "This gift isn't available yet.",
+        "FAILED": "Not possible right now, try again."
+      },
+      "days": "{n} d"
+    }
   }
 }

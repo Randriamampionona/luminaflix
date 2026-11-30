@@ -4,11 +4,10 @@ import Link from "next/link";
 import { ChevronRight, Hash } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getAllGenres } from "@/action/get-all-genres.action";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { tmdbImage } from "@/lib/media";
+import PageAd from "@/components/ads/page-ad";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata.pages");
@@ -72,9 +71,7 @@ export default async function AllGenresPage() {
         })}
       </div>
 
-      <AdWrapper>
-        <NativeBannerAd />
-      </AdWrapper>
+      <PageAd />
     </PageShell>
   );
 }

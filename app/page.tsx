@@ -1,7 +1,5 @@
 import QuickAccess from "@/components/home/quick-access";
 import { Suspense } from "react";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import HomeCTA from "@/components/home-cta";
 import BecauseYouWatched from "@/components/home/because-you-watched";
 import TopFans from "@/components/badges/top-fans";
@@ -18,6 +16,7 @@ import {
 import { BannerSkeleton, GenreTilesSkeleton, HeroSkeleton, RowSkeleton } from "@/components/skeletons/home-skeletons";
 import NewUsersBanner from "@/components/new-users-banner";
 import { getWelcomeBanner } from "@/action/get-newest-users.action";
+import PageAd from "@/components/ads/page-ad";
 
 /**
  * Streams section by section: each block has a skeleton that matches its
@@ -45,9 +44,7 @@ export default async function HomePage() {
           <TopFilmsRow />
         </Suspense>
 
-        <AdWrapper>
-          <NativeBannerAd />
-        </AdWrapper>
+        <PageAd />
 
         {/* From this browser's history; nothing on a first visit. */}
         <BecauseYouWatched />

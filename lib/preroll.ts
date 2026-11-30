@@ -1,3 +1,5 @@
+import { isAdFreeNow } from "@/lib/ad-free";
+
 /**
  * Video pre-roll before the players (HilltopAds VAST zone #7634741, IMA version).
  * Played with Google's IMA SDK (free, no AdSense account needed).
@@ -36,6 +38,10 @@ export const prerollLog = (...args: unknown[]) => console.info("[preroll]", ...a
 /** Should the next Play show an ad? */
 export function shouldShowPreroll(log = true): boolean {
   if (!PREROLL_VAST_URL) return false;
+  if (isAdFreeNow()) {
+    if (log) prerollLog("no ad: ad-free time running (referral rewards)");
+    return false;
+  }
   if (isTestMode()) return true;
   try {
     if (sessionStorage.getItem("lf_is_admin") === "1") {

@@ -4,8 +4,6 @@ import { AlertTriangle, PlusCircle } from "lucide-react";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { getUserFavorites, type FavoritesResult } from "@/action/get-favorites.action";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import FavoriteCard from "@/components/favorite-card";
 import { Await } from "@/components/layout/await";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -13,6 +11,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { InlineSkeleton } from "@/components/layout/skeletons";
 import { FavoritesGridSkeleton } from "@/components/skeletons/listing-skeletons";
+import PageAd from "@/components/ads/page-ad";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata.pages");
@@ -47,9 +46,7 @@ export default async function FavoritesPage() {
         <Await promise={favorites}>{(data) => <FavoritesList data={data} />}</Await>
       </Suspense>
 
-      <AdWrapper>
-        <NativeBannerAd />
-      </AdWrapper>
+      <PageAd />
     </PageShell>
   );
 }

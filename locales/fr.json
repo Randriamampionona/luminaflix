@@ -27,7 +27,9 @@
       "communityBrowse": "Bibliothèque communautaire",
       "communityUpload": "Partager une vidéo",
       "communityReview": "Modération communauté",
-      "feeds": "Actus Facebook"
+      "feeds": "Actus Facebook",
+      "referral": "Regarder sans pub",
+      "referralMe": "Mon temps sans pub"
     }
   },
   "common": {
@@ -73,7 +75,8 @@
     "downloadTutorial": "Tutoriel téléchargement",
     "community": "Communauté",
     "communityReview": "Modération communauté",
-    "feeds": "Actus"
+    "feeds": "Actus",
+    "referral": "Sans pub"
   },
   "auth": {
     "signIn": "Connexion",
@@ -1735,6 +1738,10 @@
       "feeds": {
         "title": "Les actus LuminaFlix",
         "description": "Les publications de notre page Facebook directement dans l'app : photos, vidéos et Reels."
+      },
+      "referral": {
+        "title": "Regardez sans pub, gratuitement",
+        "description": "Invitez des amis et ouvrez vos cadeaux du jour et de la semaine pour couper toutes les pubs, sans jamais payer."
       }
     }
   },
@@ -1767,5 +1774,99 @@
     "notFound": "Publication introuvable",
     "notFoundBody": "Cette publication n'existe pas ou n'est plus disponible.",
     "postTitle": "Publication du {date}"
+  },
+  "referral": {
+    "adCta": "Retirer les pubs gratuitement",
+    "landing": {
+      "eyebrow": "Sans pub, sans payer",
+      "title": "Regardez",
+      "accent": "sans pubs.",
+      "description": "LuminaFlix est 100 % gratuit et le restera. Les pubs nous aident à tenir — mais vous pouvez les faire disparaître sans jamais payer : invitez des amis ou ouvrez vos cadeaux.",
+      "free": "Aucun paiement, jamais.",
+      "waysTitle": "3 façons de gagner du temps sans pub",
+      "ways": [
+        {
+          "title": "Invitez vos amis",
+          "value": "+15 min",
+          "body": "Chaque personne qui découvre LuminaFlix grâce à votre lien vous fait gagner 15 minutes sans pub."
+        },
+        {
+          "title": "Cadeau du jour",
+          "value": "+1 h",
+          "body": "Toutes les 24 heures, ouvrez votre cadeau quotidien."
+        },
+        {
+          "title": "Cadeau de la semaine",
+          "value": "+12 h",
+          "body": "Une fois par semaine, un gros cadeau vous attend."
+        }
+      ],
+      "howTitle": "Comment ça marche",
+      "steps": [
+        {
+          "title": "Récupérez votre lien",
+          "body": "Dans votre espace, copiez votre lien personnel ou partagez-le directement."
+        },
+        {
+          "title": "Vos amis le visitent",
+          "body": "Chaque nouveau visiteur ajoute 15 minutes à votre réserve (2 visiteurs = 30 min)."
+        },
+        {
+          "title": "Utilisez votre temps",
+          "body": "Quand vous voulez, appuyez sur « Utiliser mon temps sans pub » : le compte à rebours démarre et toutes les pubs disparaissent."
+        }
+      ],
+      "rulesTitle": "Les règles du jeu",
+      "rules": [
+        "Seuls les nouveaux visiteurs comptent : une même personne ne compte qu'une fois.",
+        "Pendant que votre compte à rebours tourne, les nouvelles visites ne rapportent pas de minutes — elles comptent à nouveau dès qu'il arrive à 0.",
+        "Vos propres visites ne comptent pas, et 40 visites au maximum sont comptées par jour.",
+        "Le temps sans pub fonctionne quand vous êtes connecté à votre compte."
+      ],
+      "ctaMe": "Mon espace sans pub",
+      "ctaSignIn": "Se connecter pour commencer"
+    },
+    "me": {
+      "eyebrow": "Récompenses",
+      "title": "Mon temps",
+      "accent": "sans pub",
+      "description": "Invitez, ouvrez vos cadeaux, puis activez votre temps sans pub quand vous voulez.",
+      "activeLabel": "Sans pub encore",
+      "activeHint": "Toutes les pubs sont coupées sur LuminaFlix pendant ce temps.",
+      "bankLabel": "En réserve",
+      "bankEmpty": "Votre réserve est vide : invitez des amis ou ouvrez un cadeau.",
+      "minutes": "{count, plural, one {# min} other {# min}}",
+      "use": "Utiliser mon temps sans pub",
+      "useMore": "Ajouter mes {time} au compteur",
+      "using": "Activation…",
+      "activated": "C'est parti ! Plus aucune pub pendant {time}.",
+      "lockTitle": "Bon à savoir",
+      "lockBody": "Tant que votre compte à rebours tourne, les nouvelles visites via votre lien ne rapportent pas de minutes. Elles recommencent à compter dès qu'il arrive à 00:00.",
+      "linkTitle": "Votre lien de parrainage",
+      "linkHint": "Chaque nouveau visiteur = +15 min sans pub pour vous.",
+      "copy": "Copier",
+      "copied": "Lien copié !",
+      "share": "Partager",
+      "shareText": "Je regarde mes films et séries sur LuminaFlix, c'est gratuit. Viens voir :",
+      "statsTitle": "Vos statistiques",
+      "statVisits": "Visiteurs",
+      "statCredited": "Ont rapporté du temps",
+      "statLocked": "Pendant un compte à rebours",
+      "statEarned": "Minutes gagnées",
+      "giftsTitle": "Vos cadeaux",
+      "daily": "Cadeau du jour",
+      "dailyValue": "+1 h sans pub",
+      "weekly": "Cadeau de la semaine",
+      "weeklyValue": "+12 h sans pub",
+      "open": "Ouvrir",
+      "nextIn": "Disponible dans {time}",
+      "claimed": "{value} ajoutée à votre réserve !",
+      "errors": {
+        "NOTHING_BANKED": "Votre réserve est vide.",
+        "COOLDOWN": "Ce cadeau n'est pas encore disponible.",
+        "FAILED": "Impossible pour le moment, réessayez."
+      },
+      "days": "{n} j"
+    }
   }
 }

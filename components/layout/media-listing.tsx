@@ -1,8 +1,6 @@
 import PrefSwitch from "@/components/prefs/pref-switch";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import MovieCard from "@/components/movie-card";
 import Pagination from "@/components/movies/pagination";
 import type { MediaKind } from "@/lib/media";
@@ -10,6 +8,7 @@ import { inferMediaKind } from "@/lib/media";
 import type { Movie } from "@/typing";
 import { EmptyState } from "./empty-state";
 import { MediaGrid } from "./media-grid";
+import PageAd from "@/components/ads/page-ad";
 
 /** Posters in the first grid row are above the fold on most screens. */
 const PRIORITY_COUNT = 6;
@@ -83,9 +82,7 @@ export async function MediaListing({
       )}
 
       {showAd && (
-        <AdWrapper>
-          <NativeBannerAd />
-        </AdWrapper>
+        <PageAd />
       )}
 
       {items.length > 0 && (

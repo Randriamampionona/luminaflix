@@ -1,5 +1,6 @@
 "use client";
 
+import { isAdFreeNow } from "@/lib/ad-free";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef } from "react";
 import { isCurrentUserAdmin } from "@/action/is-admin.action";
@@ -98,6 +99,8 @@ export default function SmartlinkInterceptor() {
         return;
       }
       if (isAdmin.current || EXCLUDED_PATHS.some((p) => window.location.pathname.startsWith(p))) return;
+      // Ad-free time (referral rewards): no Smartlinks at all.
+      if (isAdFreeNow()) return;
       const target = e.target instanceof Element ? e.target.closest("a[href], button, [role='button']") : null;
       if (!target || !isCta(target)) return;
       if (!takeSmartlinkClick()) return;

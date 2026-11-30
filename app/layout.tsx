@@ -19,7 +19,10 @@ import SeasonalLayer from "@/components/seasonal/seasonal-layer";
 import PrefsScript from "@/components/prefs/prefs-script";
 import EngagementTracker from "@/components/engagement-tracker";
 import AppMovedNotice from "@/components/app-moved-notice";
+import AdFreeSync from "@/components/ads/ad-free-sync";
+import AdScripts from "@/components/ads/ad-scripts";
 import SmartlinkInterceptor from "@/components/ads/smartlink-interceptor";
+import ReferralVisitTracker from "@/components/referral/referral-visit-tracker";
 import AppVersionGuard from "@/components/app-version-guard";
 import PullToReload from "@/components/nav/pull-to-reload";
 import AnalyticsTracker from "@/components/analytics/analytics-tracker";
@@ -29,7 +32,6 @@ import PWAInstallModal from "@/components/pwa/pwa-install-modal";
 import ServiceWorkerRegistrar from "@/components/pwa/service-worker-registrar";
 import { PWA_CAPTURE_SCRIPT } from "@/hooks/use-pwa-install";
 import { localeMeta, type Locale } from "@/i18n/config";
-import Script from "next/script";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -111,22 +113,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       {/* No hard-coded "dark": next-themes sets the class before first paint. */}
       <html lang={locale} suppressHydrationWarning>
-        <head>
-          {/* Google AdSense — a plain <script> so it's in the page's HTML <head>, as AdSense's
-              crawler expects (next/script's afterInteractive would only add it in the browser). */}
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-            crossOrigin="anonymous"
-          />
-          {/* Monetag Multi-Tag */}
-          <Script
-            src="https://quge5.com/88/tag.min.js"
-            data-zone="305653"
-            strategy="afterInteractive"
-            data-cfasync="false"
-          />
-        </head>
         <body className={`${geistSans.variable} ${geistMono.variable} bg-background antialiased`}>
           {/* Catches the browser's install prompt before React loads (see hooks/use-pwa-install.ts). */}
           <script dangerouslySetInnerHTML={{ __html: PWA_CAPTURE_SCRIPT }} />
@@ -164,6 +150,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               {/* Once, for visitors coming from the old address (lumina-flix.vercel.app) */}
               <AppMovedNotice />
               {/* Monetag Smartlinks on links & buttons (first 1–2 clicks of a cycle, new tab) */}
+              {/* Ad-free time (referral rewards): decides whether ads load at all */}
+              <AdFreeSync />
+              <AdScripts />
+              {/* Visits arriving through a member's referral link (/r/CODE) */}
+              <ReferralVisitTracker />
               <SmartlinkInterceptor />
               {/* Tabs left open on an old version load the new one (page change / idle player) */}
               <AppVersionGuard />
@@ -178,13 +169,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <UploadWidget />
             </NextIntlClientProvider>
           </ThemeProvider>
-          {/* Adsterra Social Bar — last element of <body>, loaded once for the whole site */}
-          <Script
-            id="adsterra-social-bar"
-            src="https://brijmohan.org/14/9815009fd118e1e29cc5fc20b6d580e6"
-            strategy="afterInteractive"
-            data-cfasync="false"
-          />
         </body>
       </html>
     </ClerkProvider>

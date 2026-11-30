@@ -602,3 +602,12 @@ body {
   92% { transform: rotate(8deg); }
   96% { transform: rotate(-4deg); }
 }
+
+/* "Remove ads for free" link under every ad: a small hop + wiggle now and then */
+@keyframes gift-hop {
+  0%, 70%, 100% { transform: translateY(0) rotate(0); }
+  76% { transform: translateY(-4px) rotate(-12deg); }
+  82% { transform: translateY(0) rotate(10deg); }
+  88% { transform: translateY(-2px) rotate(-6deg); }
+  94% { transform: translateY(0) rotate(0); }
+}

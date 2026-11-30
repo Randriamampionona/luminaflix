@@ -2,8 +2,6 @@ import Image from "next/image";
 import { Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { SeriesDetails } from "@/action/get-kdrama-details.action";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import EpisodeExplorer from "@/components/episode-explorer";
 import { Container } from "@/components/layout/container";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -13,6 +11,7 @@ import { tmdbImage } from "@/lib/media";
 import { spacing, type } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import type { AnimeEpisode } from "@/typing";
+import PageAd from "@/components/ads/page-ad";
 
 /** Shared anime / series details page (hero + season & episode explorer). */
 export default async function SeriesDetailsView({
@@ -115,9 +114,7 @@ export default async function SeriesDetailsView({
         />
       </Container>
 
-      <AdWrapper>
-        <NativeBannerAd />
-      </AdWrapper>
+      <PageAd />
     </main>
   );
 }
