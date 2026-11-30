@@ -1,11 +1,33 @@
 "use client";
 
-import { CheckCircle2, Clock, Film, ImagePlus, Info, Loader2, RefreshCw, UploadCloud, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Film,
+  ImagePlus,
+  Info,
+  Loader2,
+  RefreshCw,
+  Trash2,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import UploadProgress from "@/components/community/upload-progress";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useCommunityUpload } from "@/hooks/use-community-upload";
 import { formatBytes } from "@/lib/community/format";
 import {
@@ -17,6 +39,7 @@ import {
   type CommunityGenre,
 } from "@/lib/community/types";
 import {
+  cancelEverything,
   cancelUpload,
   resumeUpload,
   setDraft,
@@ -66,6 +89,19 @@ export default function UploadForm({ maxGb }: { maxGb: number }) {
   const episodic = isEpisodic(draft.category);
   const maxBytes = maxGb * 1024 ** 3;
   const active = upload.status === "uploading" || upload.status === "transferring";
+  // Anything to cancel: an upload, or a form already filled in.
+  const hasSomething =
+    upload.status !== "idle" ||
+    submission.status !== "idle" ||
+    !!(
+      draft.title ||
+      draft.description ||
+      draft.seriesTitle ||
+      draft.cast ||
+      draft.posterData ||
+      draft.posterUrl ||
+      draft.year
+    );
 
   // "My shares" (server-rendered above the form) lists the new upload.
   const submittedId = submission.status === "submitted" ? submission.id : null;
@@ -471,34 +507,88 @@ export default function UploadForm({ maxGb }: { maxGb: number }) {
           </p>
         )}
 
-        {queued ? (
-          <div className="space-y-3 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-4">
-            <p className="flex gap-2 text-sm font-semibold text-fg-soft">
-              {submission.status === "submitting" ? (
-                <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-brand" aria-hidden />
-              ) : (
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-              )}
-              {t("queuedNote")}
-            </p>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="min-w-0 flex-1">
+            {queued ? (
+              <div className="space-y-3 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-4">
+                <p className="flex gap-2 text-sm font-semibold text-fg-soft">
+                  {submission.status === "submitting" ? (
+                    <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-brand" aria-hidden />
+                  ) : (
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
+                  )}
+                  {t("queuedNote")}
+                </p>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={submit}
+                disabled={upload.status === "idle" || upload.status === "interrupted" || upload.status === "error"}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 py-4 text-sm font-black tracking-widest text-black uppercase shadow-[0_14px_40px_-12px_rgba(6,182,212,0.8)] transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <UploadCloud className="h-4 w-4" aria-hidden />
+                {upload.status === "uploaded"
+                  ? submission.status === "failed"
+                    ? t("retrySubmit")
+                    : t("submit")
+                  : active
+                    ? t("submitQueued")
+                    : t("needVideo")}
+              </button>
+            )}
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={submit}
-            disabled={upload.status === "idle" || upload.status === "interrupted" || upload.status === "error"}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 py-4 text-sm font-black tracking-widest text-black uppercase shadow-[0_14px_40px_-12px_rgba(6,182,212,0.8)] transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <UploadCloud className="h-4 w-4" aria-hidden />
-            {upload.status === "uploaded"
-              ? submission.status === "failed"
-                ? t("retrySubmit")
-                : t("submit")
-              : active
-                ? t("submitQueued")
-                : t("needVideo")}
-          </button>
-        )}
+          {/* Cancel everything (upload, its files on the server, the form) — asks first */}
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                disabled={!hasSomething}
+                className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-red-500/50 px-5 py-4 text-sm font-black tracking-widest text-red-500 uppercase transition-colors hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden />
+                {t("cancelAll")}
+              </button>
+            </DialogTrigger>
+            <DialogContent data-no-smartlink className="z-110 max-w-md rounded-3xl border-line-strong bg-surface p-6">
+              <DialogHeader className="space-y-3 text-left">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/15 text-red-500">
+                  <AlertTriangle className="h-6 w-6" aria-hidden />
+                </span>
+                <DialogTitle className="text-xl font-black text-foreground">{t("cancelTitle")}</DialogTitle>
+                <DialogDescription className="text-sm leading-relaxed text-fg-muted">
+                  {t("cancelBody")}
+                </DialogDescription>
+              </DialogHeader>
+              <p className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-bold text-red-500">
+                {t("cancelIrreversible")}
+              </p>
+              <DialogFooter className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <DialogClose asChild>
+                  <button
+                    type="button"
+                    className="rounded-2xl border border-line-strong px-5 py-3 text-xs font-black tracking-widest text-fg-soft uppercase hover:text-foreground"
+                  >
+                    {t("cancelKeep")}
+                  </button>
+                </DialogClose>
+                <DialogClose asChild>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      cancelEverything();
+                    }}
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-red-600 px-5 py-3 text-xs font-black tracking-widest text-white uppercase hover:bg-red-500"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                    {t("cancelConfirm")}
+                  </button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </section>
     </div>
   );

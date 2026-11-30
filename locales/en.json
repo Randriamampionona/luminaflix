@@ -1635,7 +1635,13 @@
       "submitQueued": "Submit for review (as soon as the upload ends)",
       "queuedNote": "Got it: the video will be submitted for review automatically as soon as the upload ends. Feel free to browse the app meanwhile.",
       "submitFailed": "Submitting for review failed:",
-      "retrySubmit": "Try again"
+      "retrySubmit": "Try again",
+      "cancelAll": "Cancel all",
+      "cancelTitle": "Cancel everything?",
+      "cancelBody": "The upload in progress will stop, the video already sent to our server will be deleted and everything you entered will be cleared.",
+      "cancelIrreversible": "This can't be undone.",
+      "cancelKeep": "No, keep going",
+      "cancelConfirm": "Yes, cancel everything"
     },
     "review": {
       "eyebrow": "Admin",

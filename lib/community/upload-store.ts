@@ -430,16 +430,37 @@ export async function resumeUpload() {
   await sendPieces(run, status?.received ?? []);
 }
 
+/** Stops the upload and deletes what it left on our server (the form is kept). */
 export function cancelUpload() {
   runId++;
   xhrs.forEach((xhr) => xhr.abort());
   xhrs.clear();
+  // Pieces already on the server: deleted (and a transfer in progress stops).
+  const ticket = session?.ticket;
+  if (ticket) {
+    void fetch("/api/community/upload/cancel", {
+      method: "POST",
+      headers: { "x-upload-ticket": ticket },
+      keepalive: true,
+    }).catch(() => {});
+  }
   session = null;
   guardTab(false);
   set({
     upload: { status: "idle" },
     submission: state.submission.status === "queued" ? { status: "idle" } : state.submission,
   });
+}
+
+/** "Cancel everything": the upload (and its files on the server), the form, the pending submission. */
+export function cancelEverything() {
+  cancelUpload();
+  set({ upload: { status: "idle" }, draft: EMPTY_DRAFT, submission: { status: "idle" }, dismissed: false });
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
 }
 
 export type DraftError = "TITLE" | "DESCRIPTION" | "YEAR" | "POSTER_URL";

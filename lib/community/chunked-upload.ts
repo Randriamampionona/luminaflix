@@ -48,6 +48,8 @@ interface Meta {
 }
 
 const isId = (id: string) => /^[a-f0-9]{24}$/.test(id);
+/** Uploads cancelled by their owner (a transfer in progress in this process stops). */
+const cancelled = new Set<string>();
 const dirOf = (id: string) => path.join(UPLOAD_ROOT, id);
 const metaPath = (id: string) => path.join(dirOf(id), "meta.json");
 const partPath = (id: string, index: number) => path.join(dirOf(id), `${index}.part`);
@@ -208,6 +210,7 @@ export async function completeUpload(id: string) {
   async function* pieces() {
     for (let i = 0; i < meta!.totalChunks; i++) {
       for await (const chunk of createReadStream(partPath(meta!.id, i), { highWaterMark: 1024 * 1024 })) {
+        if (cancelled.has(meta!.id)) throw new Error("cancelled by the member");
         yield chunk as Uint8Array;
       }
     }
@@ -247,6 +250,10 @@ export async function completeUpload(id: string) {
       console.log(`[community] transfer ${id} done → DoodStream file ${file.fileCode}`);
     } catch (error) {
       clearInterval(heartbeat);
+      if (cancelled.has(id)) {
+        console.log(`[community] transfer ${id} stopped: upload cancelled`);
+        return;
+      }
       console.error(`[community] transfer ${id} to DoodStream failed`, error);
       // Pieces are kept: "complete" can be called again to retry.
       meta.status = "receiving";
@@ -255,4 +262,14 @@ export async function completeUpload(id: string) {
     }
   })();
   return { ok: true as const };
+}
+
+/**
+ * "Cancel": deletes everything this upload left on our server (pieces + state)
+ * and stops its transfer to the upload server if one is running.
+ */
+export async function cancelUploadSession(id: string) {
+  cancelled.add(id);
+  await rm(dirOf(id), { recursive: true, force: true });
+  console.log(`[community] upload ${id} cancelled — its files were deleted`);
 }

@@ -1635,7 +1635,13 @@
       "submitQueued": "Envoyer pour vérification (dès la fin de l'envoi)",
       "queuedNote": "C'est noté : la vidéo sera envoyée pour vérification automatiquement dès la fin de l'envoi. Vous pouvez parcourir l'application en attendant.",
       "submitFailed": "L'envoi pour vérification a échoué :",
-      "retrySubmit": "Réessayer"
+      "retrySubmit": "Réessayer",
+      "cancelAll": "Tout annuler",
+      "cancelTitle": "Tout annuler ?",
+      "cancelBody": "L'envoi en cours sera arrêté, la vidéo déjà envoyée sur notre serveur sera supprimée et toutes les informations saisies seront effacées.",
+      "cancelIrreversible": "Cette action est irréversible.",
+      "cancelKeep": "Non, continuer",
+      "cancelConfirm": "Oui, tout annuler"
     },
     "review": {
       "eyebrow": "Administration",
