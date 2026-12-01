@@ -17,12 +17,13 @@ export interface Feature {
   since: string;
   /** No longer "new" after this date, even if never opened (optional). */
   newUntil?: string;
-  icon: "community" | "upload" | "news";
+  icon: "community" | "upload" | "news" | "gift";
   /** Menu entry (lib/navigation.ts key) that gets the NEW badge. */
   navKey?: string;
 }
 
 export const FEATURES: Feature[] = [
+  { id: "referral", href: "/referral", since: "2026-12-01", newUntil: "2027-02-28", icon: "gift", navKey: "referral" },
   { id: "feeds", href: "/feeds", since: "2026-11-27", newUntil: "2027-01-31", icon: "news", navKey: "feeds" },
   {
     id: "community",

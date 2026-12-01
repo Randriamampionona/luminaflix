@@ -21,14 +21,24 @@ import { CountryChart, TrafficChart } from "./charts";
 import { countryName, flag, formatDuration, formatNumber, formatPercent, timeAgo } from "./format";
 import LiveVisitorsDialog from "./live-visitors-dialog";
 import RangePicker from "./range-picker";
+import ReferralPanel from "./referral-panel";
 import ShortLinksPanel from "./short-links-panel";
 import { Card, CardTitle, Kpi, RankList } from "./ui";
 import VisitorsTable from "./visitors-table";
+import type { ReferralStats } from "@/lib/referral/server";
 
 /** Optional auto-refresh (off by default: every refresh costs Firestore reads). */
 const REFRESH_MS = 2 * 60_000;
 
-export default function AnalyticsDashboard({ data, shortLinks }: { data: AnalyticsData; shortLinks: ShortLinkStats }) {
+export default function AnalyticsDashboard({
+  data,
+  shortLinks,
+  referrals,
+}: {
+  data: AnalyticsData;
+  shortLinks: ShortLinkStats;
+  referrals: ReferralStats | null;
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<"anonymous" | "authenticated">("anonymous");
   const [autoRefresh, setAutoRefresh] = useState(false);
@@ -187,6 +197,9 @@ export default function AnalyticsDashboard({ data, shortLinks }: { data: Analyti
 
       {/* Short links (shares): clicks, people, top links */}
       <ShortLinksPanel stats={shortLinks} />
+
+      {/* Referral links and ad-free rewards */}
+      <ReferralPanel stats={referrals} />
 
       {/* Visitors */}
       <Card>

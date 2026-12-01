@@ -7,8 +7,6 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { getFallbackMovie } from "@/action/get-fallback-movies.action";
 import { getMovieData } from "@/action/get-movie-data.action";
 import { getMediaInteraction } from "@/action/stream-actions";
-import AdWrapper from "@/components/ads/ad-wrapper";
-import NativeBannerAd from "@/components/ads/native-banner-ad";
 import { PageShell } from "@/components/layout/page-shell";
 import StreamPlayer from "@/components/player/stream-player";
 import RecommendationsRow from "@/components/recommendations-row";
@@ -19,6 +17,7 @@ import { type } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import CommunityWatch, { communityMetadata } from "@/components/community/community-watch";
 import { isCommunityId } from "@/lib/community/types";
+import PageAd from "@/components/ads/page-ad";
 
 // Player page: never cached anywhere — rendered fresh on every request, with
 // fresh data (no Next.js data cache), and sent with no-store headers (next.config.ts).
@@ -155,9 +154,7 @@ export default async function WatchPage({ params, searchParams }: { params: Para
         interaction={getMediaInteraction({ mediaId: String(movie.id), type: "MOVIE" })}
       />
 
-      <AdWrapper>
-        <NativeBannerAd />
-      </AdWrapper>
+      <PageAd />
 
       <Suspense fallback={<RowSkeleton />}>
         <div className="-mx-4 sm:-mx-6 lg:-mx-8">

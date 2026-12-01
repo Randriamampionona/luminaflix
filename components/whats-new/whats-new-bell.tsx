@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bell, CheckCheck, Newspaper, Sparkles, UploadCloud, Users } from "lucide-react";
+import { ArrowRight, Bell, CheckCheck, Gift, Newspaper, Sparkles, UploadCloud, Users } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import NewBadge from "./new-badge";
 
-const ICONS: Record<Feature["icon"], typeof Users> = { community: Users, upload: UploadCloud, news: Newspaper };
+const ICONS: Record<Feature["icon"], typeof Users> = { community: Users, upload: UploadCloud, news: Newspaper, gift: Gift };
 
 /**
  * Bell in the top bar: unread count, and a drawer listing the recent features
