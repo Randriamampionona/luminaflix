@@ -6,11 +6,12 @@ import { useSyncExternalStore } from "react";
  * Visitor preferences kept in this browser (menu → Preferences):
  *  - frOnly:    listings only show titles available in VF / VOSTFR
  *  - dataSaver: smaller images, no trailer previews, no decorations (mobile data)
+ *  - noSeasonal: no seasonal decorations (Christmas lights, snow, hearts…)
  * Data saver defaults to on when the device asks to save data (Android "Lite mode").
  */
-export type Pref = "frOnly" | "dataSaver";
+export type Pref = "frOnly" | "dataSaver" | "noSeasonal";
 
-const KEYS: Record<Pref, string> = { frOnly: "lf_fr_only", dataSaver: "lf_data_saver" };
+const KEYS: Record<Pref, string> = { frOnly: "lf_fr_only", dataSaver: "lf_data_saver", noSeasonal: "lf_no_seasonal" };
 const listeners = new Set<() => void>();
 
 function deviceSavesData() {

@@ -67,7 +67,13 @@ export const Logo = memo(function Logo({ size = "md" }: { size?: "sm" | "md" }) 
           L
         </span>
       </span>
-      <span className="text-2xl font-black uppercase italic tracking-tighter text-foreground">
+      {/* Wordmark: hidden on phones in the top bar (icon only, more room) */}
+      <span
+        className={cn(
+          "text-2xl font-black uppercase italic tracking-tighter text-foreground",
+          size === "md" && "hidden sm:inline",
+        )}
+      >
         {t("brandFirst")}
         <span className="text-brand">{t("brandSecond")}</span>
       </span>
@@ -402,6 +408,7 @@ export default function Navbar() {
                   <div className="space-y-2">
                     <PrefSwitch pref="frOnly" />
                     <PrefSwitch pref="dataSaver" />
+                    <PrefSwitch pref="noSeasonal" />
                   </div>
                 </section>
               </div>

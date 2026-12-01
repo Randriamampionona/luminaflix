@@ -35,7 +35,9 @@ export default function SeasonalLayer() {
   );
   // Data saver (menu → Preferences): no decorations.
   const dataSaver = usePref("dataSaver");
-  if (!event || dataSaver || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  // Menu → Preferences → "Hide seasonal decorations".
+  const noSeasonal = usePref("noSeasonal");
+  if (!event || dataSaver || noSeasonal || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
   const Theme = THEMES[event];
   return <Theme />;
 }

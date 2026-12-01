@@ -1,11 +1,11 @@
 "use client";
 
-import { Leaf, Languages } from "lucide-react";
+import { Leaf, Languages, Snowflake } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { setPref, usePref, type Pref } from "@/lib/user-prefs";
 import { cn } from "@/lib/utils";
 
-const ICONS = { frOnly: Languages, dataSaver: Leaf } as const;
+const ICONS = { frOnly: Languages, dataSaver: Leaf, noSeasonal: Snowflake } as const;
 
 /**
  * On/off switch for a visitor preference. `variant="row"` for the menu drawer
