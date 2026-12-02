@@ -14,7 +14,7 @@ export const NAV_ITEMS = [
   { key: "comingSoon", href: "/coming-soon" },
   { key: "userRank", href: "/user-rank" },
   { key: "favorites", href: "/favorites" },
-  { key: "downloadTutorial", href: "/download-tutorial" },
+  { key: "tutorial", href: "/tutorial" },
   { key: "downloadApp", href: "/download_app" },
 ] as const;
 
@@ -36,7 +36,7 @@ export const FOOTER_SECTIONS = [
     key: "support",
     links: [
       { key: "help", href: "/help" },
-      { key: "downloadTutorial", href: "/download-tutorial" },
+      { key: "tutorial", href: "/tutorial" },
       { key: "faq", href: "/help#faq" },
       { key: "contact", href: "/contact" },
       { key: "terms", href: "/terms" },

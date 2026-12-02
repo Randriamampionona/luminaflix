@@ -72,7 +72,7 @@
     "comingSoon": "Bientôt",
     "userRank": "Top fans",
     "goBack": "Retour",
-    "downloadTutorial": "Tutoriel téléchargement",
+    "tutorial": "Tutoriels",
     "community": "Communauté",
     "communityReview": "Modération communauté",
     "feeds": "Actus",
@@ -199,7 +199,7 @@
       "plus": "Lumina Plus",
       "plans": "Comparer les offres",
       "devices": "Où regarder",
-      "downloadTutorial": "Tutoriel téléchargement"
+      "tutorial": "Tutoriels"
     },
     "social": {
       "facebook": "Facebook",
@@ -1632,7 +1632,8 @@
       "cancelBody": "L'envoi en cours sera arrêté, la vidéo déjà envoyée sur notre serveur sera supprimée et toutes les informations saisies seront effacées.",
       "cancelIrreversible": "Cette action est irréversible.",
       "cancelKeep": "Non, continuer",
-      "cancelConfirm": "Oui, tout annuler"
+      "cancelConfirm": "Oui, tout annuler",
+      "tutorialLink": "Voir le tutoriel vidéo (1 min)"
     },
     "review": {
       "eyebrow": "Administration",
@@ -1928,5 +1929,121 @@
         "99": "Documentaire"
       }
     }
+  },
+  "tutorial": {
+    "eyebrow": "Tutoriels vidéo",
+    "title": "Bien démarrer",
+    "accent": "sur LuminaFlix",
+    "description": "Deux vidéos d'une minute, avec chaque étape illustrée : télécharger un film, et partager vos vidéos avec la Communauté.",
+    "tabsLabel": "Choisir un tutoriel",
+    "tabs": {
+      "download": {
+        "title": "Télécharger un film",
+        "body": "Direct HD (VF / VOST) ou application 1DM"
+      },
+      "share": {
+        "title": "Partager une vidéo",
+        "body": "Envoyez vos films, séries et animes à la Communauté"
+      }
+    },
+    "metaDescription": "Tutoriels vidéo LuminaFlix : télécharger un film (direct ou 1DM) et partager une vidéo avec la Communauté, étape par étape."
+  },
+  "shareTutorial": {
+    "watchVideo": "Regarder la vidéo",
+    "watchVideoSub": "1 min · en français",
+    "readSteps": "Lire les étapes",
+    "videoTitle": "Tutoriel : partager une vidéo sur LuminaFlix",
+    "chapters": "Chapitres",
+    "adsTitle": "Vérifiée avant publication",
+    "adsBody": "Chaque vidéo est vérifiée par un administrateur avant d'apparaître dans la Communauté. Suivez son statut dans « Mes partages », sur la page d'envoi.",
+    "adsTip": "Partagez uniquement des vidéos que vous avez le droit de diffuser.",
+    "stepsTitle": "Le tutoriel étape par étape",
+    "stepLabel": "Étape {n}",
+    "watchStep": "Voir cette étape en vidéo",
+    "steps": [
+      {
+        "n": "1",
+        "time": 4,
+        "image": "01-communaute",
+        "title": "Ouvrez la Communauté",
+        "body": "Depuis n'importe quelle page, ouvrez le menu « Plus » en haut, puis choisissez « Communauté »."
+      },
+      {
+        "n": "2",
+        "time": 10,
+        "image": "02-partager",
+        "title": "Cliquez sur « Partager des… »",
+        "body": "Sur la page Communauté, cliquez sur le bouton « Partager des… » (films, K-dramas, animes ou séries). Le partage est réservé aux membres connectés : le compte est gratuit."
+      },
+      {
+        "n": "3",
+        "time": 15,
+        "image": "03-choisir-video",
+        "title": "Choisissez votre vidéo",
+        "body": "Glissez-déposez votre vidéo dans la zone d'envoi, ou cliquez dessus pour choisir un fichier (MP4, MKV, AVI, MOV… jusqu'à 4 Go)."
+      },
+      {
+        "n": "4",
+        "time": 21,
+        "image": "04-envoi",
+        "title": "L'envoi démarre tout seul",
+        "body": "La vidéo est envoyée morceau par morceau : vous voyez la progression, la vitesse et le temps restant."
+      },
+      {
+        "n": "4 bis",
+        "time": 24.6,
+        "image": "04b-transfert",
+        "title": "Le transfert continue sans vous",
+        "body": "Notre serveur transfère ensuite la vidéo vers le serveur vidéo. Vous pouvez naviguer ailleurs ou fermer la page : le transfert continue."
+      },
+      {
+        "n": "5",
+        "time": 28,
+        "image": "05-informations",
+        "title": "Décrivez la vidéo",
+        "body": "Choisissez la catégorie (film, K-drama, anime ou série), puis saisissez le titre et une courte description (10 caractères minimum)."
+      },
+      {
+        "n": "5 bis",
+        "time": 32.6,
+        "image": "05b-affiche-genres",
+        "title": "Affiche, année, langue et genres",
+        "body": "Facultatif : ajoutez une affiche (image ou lien), l'année, la langue et jusqu'à 4 genres pour que votre vidéo soit plus facile à trouver."
+      },
+      {
+        "n": "6",
+        "time": 37,
+        "image": "06-envoyer",
+        "title": "Envoyez pour vérification",
+        "body": "Cliquez sur « Envoyer pour vérification ». Pas besoin d'attendre la fin de l'envoi : la vidéo partira dès qu'elle sera prête."
+      },
+      {
+        "n": "7",
+        "time": 42,
+        "image": "07-validation",
+        "title": "Suivez la validation",
+        "body": "Votre vidéo apparaît dans « Mes partages » avec le statut « En attente de validation » : un administrateur la vérifie avant publication."
+      },
+      {
+        "n": "8",
+        "time": 48,
+        "image": "08-publiee",
+        "title": "Votre vidéo est en ligne",
+        "body": "Une fois validée, votre vidéo est publiée dans la Communauté : sur l'accueil, dans la bibliothèque et dans la recherche."
+      },
+      {
+        "n": "8 bis",
+        "time": 51.6,
+        "image": "08b-copier-lien",
+        "title": "Partagez le lien",
+        "body": "Ouvrez votre vidéo, puis copiez l'adresse de la page dans la barre d'adresse pour la partager avec vos amis."
+      }
+    ],
+    "finalTitle": "Prêt à partager ?",
+    "finalBody": "Envoyez votre vidéo, décrivez-la, et la Communauté la découvrira dès sa validation.",
+    "finalCta": "Partager une vidéo",
+    "replay": "Revoir la vidéo",
+    "metaTitle": "Tutoriel : partager une vidéo",
+    "metaDescription": "Comment partager une vidéo avec la Communauté LuminaFlix : envoi par morceaux, informations, vérification puis publication. Vidéo et guide illustré."
   }
 }

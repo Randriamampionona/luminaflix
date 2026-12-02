@@ -25,7 +25,7 @@ async function pages(path: string, params: Record<string, string | number>, coun
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticPages = ["", "/movies", "/tv-shows", "/k-drama", "/anime", "/new-popular", "/genres", "/collections", "/coming-soon", "/user-rank", "/download_app", "/help"];
+  const staticPages = ["", "/movies", "/tv-shows", "/k-drama", "/anime", "/new-popular", "/genres", "/collections", "/coming-soon", "/user-rank", "/download_app", "/help", "/tutorial"];
 
   const [movies, kdramas, anime, tv] = await Promise.all([
     pages("/movie/popular", {}, 5),

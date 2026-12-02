@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
     // Community upload size limit, also shown by the floating upload widget.
     NEXT_PUBLIC_COMMUNITY_MAX_UPLOAD_MB: process.env.COMMUNITY_MAX_UPLOAD_MB || "4096",
   },
+  // The download tutorial now lives in /tutorial (with the share tutorial).
+  async redirects() {
+    return [{ source: "/download-tutorial", destination: "/tutorial", permanent: true }];
+  },
   // Push service worker: always fetch the latest version.
   async headers() {
     return [

@@ -72,7 +72,7 @@
     "comingSoon": "Coming soon",
     "userRank": "Top fans",
     "goBack": "Go back",
-    "downloadTutorial": "Download tutorial",
+    "tutorial": "Tutorials",
     "community": "Community",
     "communityReview": "Community review",
     "feeds": "News",
@@ -199,7 +199,7 @@
       "plus": "Lumina Plus",
       "plans": "Compare plans",
       "devices": "Ways to watch",
-      "downloadTutorial": "Download tutorial"
+      "tutorial": "Tutorials"
     },
     "social": {
       "facebook": "Facebook",
@@ -1632,7 +1632,8 @@
       "cancelBody": "The upload in progress will stop, the video already sent to our server will be deleted and everything you entered will be cleared.",
       "cancelIrreversible": "This can't be undone.",
       "cancelKeep": "No, keep going",
-      "cancelConfirm": "Yes, cancel everything"
+      "cancelConfirm": "Yes, cancel everything",
+      "tutorialLink": "Watch the video tutorial (1 min)"
     },
     "review": {
       "eyebrow": "Admin",
@@ -1928,5 +1929,121 @@
         "99": "Documentary"
       }
     }
+  },
+  "tutorial": {
+    "eyebrow": "Video tutorials",
+    "title": "Getting started",
+    "accent": "on LuminaFlix",
+    "description": "Two one-minute videos, with every step illustrated: download a movie, and share your videos with the Community.",
+    "tabsLabel": "Choose a tutorial",
+    "tabs": {
+      "download": {
+        "title": "Download a movie",
+        "body": "Direct HD (French dub / subs) or the 1DM app"
+      },
+      "share": {
+        "title": "Share a video",
+        "body": "Send your movies, series and anime to the Community"
+      }
+    },
+    "metaDescription": "LuminaFlix video tutorials: download a movie (direct or 1DM) and share a video with the Community, step by step."
+  },
+  "shareTutorial": {
+    "watchVideo": "Watch the video",
+    "watchVideoSub": "1 min · in French",
+    "readSteps": "Read the steps",
+    "videoTitle": "Tutorial: share a video on LuminaFlix",
+    "chapters": "Chapters",
+    "adsTitle": "Checked before it's published",
+    "adsBody": "Every video is checked by an administrator before it appears in the Community. Follow its status in « My shares », on the upload page.",
+    "adsTip": "Only share videos you have the right to publish.",
+    "stepsTitle": "The tutorial step by step",
+    "stepLabel": "Step {n}",
+    "watchStep": "Watch this step",
+    "steps": [
+      {
+        "n": "1",
+        "time": 4,
+        "image": "01-communaute",
+        "title": "Open the Community",
+        "body": "From any page, open the « More » menu at the top, then choose « Community »."
+      },
+      {
+        "n": "2",
+        "time": 10,
+        "image": "02-partager",
+        "title": "Click « Upload… »",
+        "body": "On the Community page, click the « Upload… » button (Movies, K-Dramas, Anime or TV Shows). Sharing is for signed-in members: the account is free."
+      },
+      {
+        "n": "3",
+        "time": 15,
+        "image": "03-choisir-video",
+        "title": "Pick your video",
+        "body": "Drag and drop your video onto the upload area, or click it to choose a file (MP4, MKV, AVI, MOV… up to 4 GB)."
+      },
+      {
+        "n": "4",
+        "time": 21,
+        "image": "04-envoi",
+        "title": "The upload starts by itself",
+        "body": "The video is sent piece by piece: you see the progress, the speed and the time left."
+      },
+      {
+        "n": "4 bis",
+        "time": 24.6,
+        "image": "04b-transfert",
+        "title": "The transfer goes on without you",
+        "body": "Our server then moves the video to the video server. You can browse elsewhere or close the page: the transfer keeps going."
+      },
+      {
+        "n": "5",
+        "time": 28,
+        "image": "05-informations",
+        "title": "Describe the video",
+        "body": "Choose the category (movie, K-drama, anime or series), then type the title and a short description (10 characters minimum)."
+      },
+      {
+        "n": "5 bis",
+        "time": 32.6,
+        "image": "05b-affiche-genres",
+        "title": "Poster, year, language and genres",
+        "body": "Optional: add a poster (image or link), the year, the language and up to 4 genres so your video is easier to find."
+      },
+      {
+        "n": "6",
+        "time": 37,
+        "image": "06-envoyer",
+        "title": "Submit it for review",
+        "body": "Click « Submit for review ». No need to wait for the upload to finish: the video will be sent as soon as it's ready."
+      },
+      {
+        "n": "7",
+        "time": 42,
+        "image": "07-validation",
+        "title": "Follow the review",
+        "body": "Your video appears in « My shares » with the status « Waiting for review »: an administrator checks it before it's published."
+      },
+      {
+        "n": "8",
+        "time": 48,
+        "image": "08-publiee",
+        "title": "Your video is live",
+        "body": "Once approved, your video is published in the Community: on the home page, in the library and in search."
+      },
+      {
+        "n": "8 bis",
+        "time": 51.6,
+        "image": "08b-copier-lien",
+        "title": "Share the link",
+        "body": "Open your video, then copy the page address from the address bar to share it with your friends."
+      }
+    ],
+    "finalTitle": "Ready to share?",
+    "finalBody": "Send your video, describe it, and the Community will discover it once it's approved.",
+    "finalCta": "Share a video",
+    "replay": "Watch again",
+    "metaTitle": "Tutorial: share a video",
+    "metaDescription": "How to share a video with the LuminaFlix Community: piece-by-piece upload, details, review, then publication. Video and illustrated guide."
   }
 }

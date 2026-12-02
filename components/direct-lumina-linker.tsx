@@ -249,7 +249,7 @@ export default function DirectLuminaLinker({
                 </figcaption>
               </figure>
               <a
-                href="/download-tutorial"
+                href="/tutorial"
                 target="_blank"
                 rel="noopener"
                 className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-brand hover:underline"
