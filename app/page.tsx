@@ -2,6 +2,7 @@ import QuickAccess from "@/components/home/quick-access";
 import { Suspense } from "react";
 import HomeCTA from "@/components/home-cta";
 import BecauseYouWatched from "@/components/home/because-you-watched";
+import ForYouRow from "@/components/home/for-you-row";
 import TopFans from "@/components/badges/top-fans";
 import {
   CollectionsSection,
@@ -48,6 +49,9 @@ export default async function HomePage() {
 
         {/* From this browser's history; nothing on a first visit. */}
         <BecauseYouWatched />
+
+        {/* From the genres picked in the first-visit onboarding; nothing otherwise. */}
+        <ForYouRow />
 
         <Suspense fallback={<GenreTilesSkeleton />}>
           <GenresSection />

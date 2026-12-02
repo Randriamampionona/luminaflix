@@ -29,6 +29,7 @@ import AnalyticsTracker from "@/components/analytics/analytics-tracker";
 import OfflineGuard from "@/components/offline-guard";
 import UploadWidget from "@/components/community/upload-widget";
 import PWAInstallModal from "@/components/pwa/pwa-install-modal";
+import OnboardingWizard from "@/components/onboarding/onboarding-wizard";
 import ServiceWorkerRegistrar from "@/components/pwa/service-worker-registrar";
 import { PWA_CAPTURE_SCRIPT } from "@/hooks/use-pwa-install";
 import { localeMeta, type Locale } from "@/i18n/config";
@@ -138,8 +139,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </MediaDetailsProvider>
               <PostAuthRedirect />
               <Toaster />
+              {/* Reminders (small cards) after the first-visit onboarding: notifications, account (signed-out only), install */}
               <FcmPermissionModal />
-              {/* Signed-out visitors only: sign-in invitation 10 min into the visit, then +5 min per "Maybe later". */}
               <AuthPromptModal />
               {/* Admin → visitor live chat: invisible until the admin writes (Realtime Database). */}
               <LiveVisitorChat />
@@ -166,6 +167,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <AnalyticsTracker />
               <ServiceWorkerRegistrar />
               <PWAInstallModal />
+              {/* First visit: notifications, account, app, genres — one step at a time */}
+              <OnboardingWizard />
               <OfflineGuard />
               {/* Community uploads keep going while browsing: floating progress (hidden on /community/upload) */}
               <UploadWidget />

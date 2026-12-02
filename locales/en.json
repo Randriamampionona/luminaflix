@@ -243,7 +243,8 @@
     "heroMovie": "Movie",
     "watch": "Watch",
     "trailer": "Trailer",
-    "community": "Community"
+    "community": "Community",
+    "forYou": "For you · {genres}"
   },
   "media": {
     "movie": "Movie",
@@ -896,7 +897,8 @@
       "failed": "Couldn't turn on notifications. Try again later.",
       "waiting": "Your browser is asking in the address bar: click the 🔔 icon next to the address and choose “Allow”.",
       "waitingButton": "Waiting for your browser…",
-      "enabling": "Turning on notifications…"
+      "enabling": "Turning on notifications…",
+      "allowShort": "Turn on"
     },
     "message": {
       "title": "🍿 Tonight's pick: {title}",
@@ -909,7 +911,7 @@
   "pwa": {
     "eyebrow": "Install the app",
     "title": "LuminaFlix on your home screen",
-    "body": "Add LuminaFlix to your phone or computer and open it in one tap, like a real app.",
+    "body": "Open it in one tap from your home screen, like a real app.",
     "perk1": "Opens in one tap",
     "perk2": "Full-screen player",
     "perk3": "Nightly picks by notification",
@@ -930,7 +932,8 @@
     "desktopStep3": "Click “Install” — done!",
     "macStep1": "In Safari's menu bar, open “File” (or the Share button)",
     "macStep2": "Choose “Add to Dock”",
-    "macStep3": "Click “Add” — done!"
+    "macStep3": "Click “Add” — done!",
+    "howTo": "How?"
   },
   "offline": {
     "title": "You're offline",
@@ -1053,30 +1056,10 @@
   "authPrompt": {
     "eyebrow": "Free account",
     "title": "Make LuminaFlix yours",
-    "body": "Create a free account in seconds and get the most out of every movie night.",
     "close": "Close",
-    "benefits": {
-      "watchlist": {
-        "title": "Your watchlist",
-        "body": "Save movies and episodes to find them in one tap."
-      },
-      "sync": {
-        "title": "On all your devices",
-        "body": "Favorites synced on phone, tablet and computer."
-      },
-      "picks": {
-        "title": "Picks for you",
-        "body": "A great title to watch, every evening."
-      },
-      "downloads": {
-        "title": "Downloads",
-        "body": "Download titles to watch them offline."
-      }
-    },
-    "signUp": "Create a free account",
-    "signIn": "I already have an account",
-    "later": "Maybe later",
-    "free": "Free, no credit card — it takes 30 seconds."
+    "free": "Free, no credit card — it takes 30 seconds.",
+    "signUpShort": "Sign up",
+    "signInShort": "Sign in"
   },
   "liveChat": {
     "title": "Live chat",
@@ -1872,6 +1855,78 @@
         "FAILED": "Not possible right now, try again."
       },
       "days": "{n} d"
+    }
+  },
+  "onboarding": {
+    "label": "Welcome to LuminaFlix",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Continue",
+    "later": "Later",
+    "stepOf": "Step {current} of {total}",
+    "welcome": "Welcome to LuminaFlix 🍿 Enjoy the show!",
+    "notifications": {
+      "eyebrow": "Notifications",
+      "title": "Tonight's pick, right on your screen",
+      "body": "One notification a day, no more: a movie or series not to miss, and the big new releases.",
+      "cta": "Turn on notifications",
+      "done": "Notifications on",
+      "blocked": "Notifications are blocked: you can allow them later in your browser's site settings."
+    },
+    "account": {
+      "eyebrow": "Free account",
+      "title": "Create your LuminaFlix account",
+      "body": "Free, no credit card — it takes 30 seconds.",
+      "signUp": "Create a free account",
+      "signIn": "I already have an account",
+      "perks": {
+        "adFree": {
+          "title": "No ads, for free",
+          "body": "Invite friends and earn ad-free time."
+        },
+        "community": {
+          "title": "Share your videos",
+          "body": "Post them in the LuminaFlix Community."
+        },
+        "list": {
+          "title": "Your list everywhere",
+          "body": "Favorites synced on all your devices."
+        },
+        "picks": {
+          "title": "Picks for you",
+          "body": "A great title to watch, every evening."
+        }
+      }
+    },
+    "install": {
+      "eyebrow": "App",
+      "title": "Install LuminaFlix",
+      "body": "Open LuminaFlix in one tap from your home screen, full screen, like a real app.",
+      "cta": "Install the app",
+      "howTo": "In 3 taps",
+      "doneManual": "Done",
+      "installed": "App installed — continue"
+    },
+    "genres": {
+      "eyebrow": "Your taste",
+      "title": "What do you like to watch?",
+      "body": "Pick a few genres: we'll put them forward on the home page.",
+      "selected": "{count, plural, =0 {No genre picked} one {# genre picked} other {# genres picked}}",
+      "finish": "Let's go",
+      "list": {
+        "28": "Action",
+        "35": "Comedy",
+        "27": "Horror",
+        "10749": "Romance",
+        "878": "Sci-fi",
+        "16": "Animation",
+        "53": "Thriller",
+        "18": "Drama",
+        "12": "Adventure",
+        "14": "Fantasy",
+        "10751": "Family",
+        "99": "Documentary"
+      }
     }
   }
 }

@@ -63,6 +63,7 @@ export default function AppMovedNotice() {
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? setOpen(true) : close())}>
       <DialogContent
+        data-no-smartlink
         showCloseButton={false}
         className="z-120 max-h-[90vh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-3xl border-line-strong bg-surface p-0"
       >
