@@ -1,3 +1,4 @@
+import { isRememberedAdmin } from "@/lib/admin-flag";
 import { isAdFreeNow } from "@/lib/ad-free";
 
 /**
@@ -44,7 +45,7 @@ export function shouldShowPreroll(log = true): boolean {
   }
   if (isTestMode()) return true;
   try {
-    if (sessionStorage.getItem("lf_is_admin") === "1") {
+    if (isRememberedAdmin()) {
       if (log) prerollLog("no ad: admin account (add ?preroll=test to the URL to test)");
       return false;
     }

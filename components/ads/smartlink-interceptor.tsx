@@ -4,6 +4,7 @@ import { isAdFreeNow } from "@/lib/ad-free";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef } from "react";
 import { isCurrentUserAdmin } from "@/action/is-admin.action";
+import { ADMIN_FLAG_KEY as ADMIN_KEY, isRememberedAdmin } from "@/lib/admin-flag";
 import { refundSmartlinkClick, smartlinkFor, takeSmartlinkClick } from "@/lib/smartlinks";
 
 /** Pages where Smartlinks never trigger (accounts, checks, splash, offline, admin). */
@@ -71,10 +72,11 @@ export default function SmartlinkInterceptor() {
       isAdmin.current = false;
       return;
     }
+    // Only a "yes" is remembered for the tab: a "no" (e.g. asked while the
+    // server was restarting after a deploy) is asked again on the next load.
     try {
-      const cached = sessionStorage.getItem("lf_is_admin");
-      if (cached !== null) {
-        isAdmin.current = cached === "1";
+      if (sessionStorage.getItem(ADMIN_KEY) === "1") {
+        isAdmin.current = true;
         return;
       }
     } catch {
@@ -84,7 +86,8 @@ export default function SmartlinkInterceptor() {
       .then((admin) => {
         isAdmin.current = admin;
         try {
-          sessionStorage.setItem("lf_is_admin", admin ? "1" : "0");
+          if (admin) sessionStorage.setItem(ADMIN_KEY, "1");
+          else sessionStorage.removeItem(ADMIN_KEY);
         } catch {
           // ignore
         }
@@ -98,7 +101,7 @@ export default function SmartlinkInterceptor() {
       if (!e.isTrusted || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
         return;
       }
-      if (isAdmin.current || EXCLUDED_PATHS.some((p) => window.location.pathname.startsWith(p))) return;
+      if (isAdmin.current || isRememberedAdmin() || EXCLUDED_PATHS.some((p) => window.location.pathname.startsWith(p))) return;
       // Ad-free time (referral rewards): no Smartlinks at all.
       if (isAdFreeNow()) return;
       const target = e.target instanceof Element ? e.target.closest("a[href], button, [role='button']") : null;

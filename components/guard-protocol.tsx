@@ -6,11 +6,13 @@ import { RefreshCcw, ShieldAlert } from "lucide-react";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const OVERLAY_ID = "lumina-guard-overlay";
-type BlockReason = "adblock" | "idm";
+type BlockReason = "idm";
 
 /**
- * Blocks the player when an ad blocker or a download-manager extension is
- * detected. Listeners are registered once and removed on unmount.
+ * Blocks the player when a download-manager extension (IDM) is detected.
+ * Ad blockers and VPNs are handled for the whole app by
+ * components/ads/access-guard.tsx (which lets the admin and ad-free members
+ * through). Listeners are registered once and removed on unmount.
  */
 export default function GuardProtocol({ children }: { children: React.ReactNode }) {
   const t = useTranslations("guard");
@@ -37,25 +39,17 @@ export default function GuardProtocol({ children }: { children: React.ReactNode 
     document.addEventListener("contextmenu", onContextMenu);
     document.addEventListener("keydown", onKeyDown);
 
-    (async () => {
-      try {
-        await fetch("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", {
-          method: "HEAD",
-          mode: "no-cors",
-          cache: "no-store",
-        });
-      } catch {
-        if (!cancelled) setReason("adblock");
-        return;
-      }
+    // The IDM extension marks the page's <body> once it has loaded.
+    const idmTimer = setTimeout(() => {
       const idmAttributes = ["__idm_id__", "idm_extension"];
       if (!cancelled && document.body.getAttributeNames().some((a) => idmAttributes.includes(a))) {
         setReason("idm");
       }
-    })();
+    }, 0);
 
     return () => {
       cancelled = true;
+      clearTimeout(idmTimer);
       document.removeEventListener("contextmenu", onContextMenu);
       document.removeEventListener("keydown", onKeyDown);
     };

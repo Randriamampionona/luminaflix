@@ -529,7 +529,6 @@
   "guard": {
     "title": "Lecture bloquée",
     "code": "Détecté : {reason}",
-    "adblock": "un bloqueur de publicités",
     "idm": "une extension de gestionnaire de téléchargement",
     "body": "Nous avons détecté {what}. Désactivez-la pour ce site, puis rechargez la page.",
     "reload": "Recharger la page"
@@ -2045,5 +2044,15 @@
     "replay": "Revoir la vidéo",
     "metaTitle": "Tutoriel : partager une vidéo",
     "metaDescription": "Comment partager une vidéo avec la Communauté LuminaFlix : envoi par morceaux, informations, vérification puis publication. Vidéo et guide illustré."
+  },
+  "access": {
+    "title": "Bloqueur de publicités ou VPN détecté",
+    "adblock": "Bloqueur de publicités",
+    "vpn": "VPN",
+    "body": "Veuillez désactiver votre bloqueur de publicités ou votre VPN pour continuer. Si les publicités vous dérangent, vous pouvez les retirer ici.",
+    "removeAds": "Retirer les pubs gratuitement",
+    "retry": "C'est fait, réessayer",
+    "adblockHow": "Bloqueur : cliquez sur son icône dans le navigateur, puis « Désactiver sur ce site » (ou désactivez les protections de Brave pour LuminaFlix).",
+    "vpnHow": "VPN : déconnectez-le (ou mettez LuminaFlix en exception), puis réessayez."
   }
 }

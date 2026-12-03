@@ -22,6 +22,7 @@ import AppMovedNotice from "@/components/app-moved-notice";
 import AdFreeSync from "@/components/ads/ad-free-sync";
 import AdScripts from "@/components/ads/ad-scripts";
 import SmartlinkInterceptor from "@/components/ads/smartlink-interceptor";
+import AccessGuard from "@/components/ads/access-guard";
 import ReferralVisitTracker from "@/components/referral/referral-visit-tracker";
 import AppVersionGuard from "@/components/app-version-guard";
 import PullToReload from "@/components/nav/pull-to-reload";
@@ -159,6 +160,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               {/* Visits arriving through a member's referral link (/r/CODE) */}
               <ReferralVisitTracker />
               <SmartlinkInterceptor />
+              {/* Ad blocker / VPN: "please turn it off" (not for the admin or ad-free members) */}
+              <AccessGuard />
               {/* Tabs left open on an old version load the new one (page change / idle player) */}
               <AppVersionGuard />
               {/* Grab handle at the top center: pull down to reload the app */}

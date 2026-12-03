@@ -529,7 +529,6 @@
   "guard": {
     "title": "Playback blocked",
     "code": "Detected: {reason}",
-    "adblock": "an ad blocker",
     "idm": "a download manager extension",
     "body": "We detected {what}. Disable it for this site, then reload the page.",
     "reload": "Reload page"
@@ -2045,5 +2044,15 @@
     "replay": "Watch again",
     "metaTitle": "Tutorial: share a video",
     "metaDescription": "How to share a video with the LuminaFlix Community: piece-by-piece upload, details, review, then publication. Video and illustrated guide."
+  },
+  "access": {
+    "title": "Ad blocker or VPN detected",
+    "adblock": "Ad blocker",
+    "vpn": "VPN",
+    "body": "Please disable your Adblocker or VPN to continue. If ads are bothering you, you can remove them here.",
+    "removeAds": "Remove ads for free",
+    "retry": "Done, try again",
+    "adblockHow": "Ad blocker: click its icon in your browser, then « Disable on this site » (or turn Brave Shields off for LuminaFlix).",
+    "vpnHow": "VPN: disconnect it (or add LuminaFlix as an exception), then try again."
   }
 }
