@@ -19,6 +19,7 @@ const SMARTLINKS = [
   "https://uplcm.com/4/12199468",
   "https://uplcm.com/4/12199470",
   "https://uplcm.com/4/12199471",
+  "https://uplcm.com/4/12444384",
 ] as const;
 
 /** Clicks opening a Smartlink per cycle (alternating). Max 2. */
