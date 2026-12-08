@@ -78,7 +78,8 @@ export default function UploadWidget() {
   return (
     <div
       data-no-smartlink
-      className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] left-4 z-60"
+      // Above the floating gift button when it is shown (--lf-gift-offset, components/referral/gift-fab.tsx).
+      className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+1rem+var(--lf-gift-offset,0px))] left-4 z-60 transition-[bottom] duration-300"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >

@@ -23,6 +23,7 @@ import AdFreeSync from "@/components/ads/ad-free-sync";
 import AdScripts from "@/components/ads/ad-scripts";
 import SmartlinkInterceptor from "@/components/ads/smartlink-interceptor";
 import AccessGuard from "@/components/ads/access-guard";
+import GiftFab from "@/components/referral/gift-fab";
 import ReferralVisitTracker from "@/components/referral/referral-visit-tracker";
 import AppVersionGuard from "@/components/app-version-guard";
 import PullToReload from "@/components/nav/pull-to-reload";
@@ -162,6 +163,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <SmartlinkInterceptor />
               {/* Ad blocker / VPN: "please turn it off" (not for the admin or ad-free members) */}
               <AccessGuard />
+              {/* Floating "ad-free gift" button, bottom-left (the upload widget stacks above it) */}
+              <GiftFab />
               {/* Tabs left open on an old version load the new one (page change / idle player) */}
               <AppVersionGuard />
               {/* Grab handle at the top center: pull down to reload the app */}

@@ -2054,5 +2054,33 @@
     "retry": "Done, try again",
     "adblockHow": "Ad blocker: click its icon in your browser, then « Disable on this site » (or turn Brave Shields off for LuminaFlix).",
     "vpnHow": "VPN: disconnect it (or add LuminaFlix as an exception), then try again."
+  },
+  "giftFab": {
+    "eyebrow": "Gift",
+    "labelGuest": "No ads, for free",
+    "labelReady": "{hours} h ad-free for you",
+    "buttonGuest": "Gift: free ad-free time",
+    "buttonReady": "Gift: {hours} h ad-free to claim",
+    "free": "Free",
+    "titleGuest": "Watch without ads, for free",
+    "titleReady": "{hours} h without ads are waiting!",
+    "guestBody": "Create your free account and get 1 h without ads right away, then 1 h every day and 12 h every week.",
+    "signUp": "Create a free account",
+    "signIn": "I already have an account",
+    "daily": "Daily gift",
+    "weekly": "Weekly gift",
+    "ready": "Ready to open",
+    "inMinutes": "In {m} min",
+    "inHours": "In {h} h {m} min",
+    "inDays": "In {n} d {h} h",
+    "startNow": "Claim and turn ads off",
+    "keep": "Keep it for later",
+    "started": "Here we go! No ads for {hours} h.",
+    "kept": "+{hours} h added to your bank.",
+    "myGifts": "View",
+    "failed": "Couldn't claim the gift. Please try again.",
+    "more": "Earn more time",
+    "snooze": "Hide for today",
+    "close": "Close"
   }
 }

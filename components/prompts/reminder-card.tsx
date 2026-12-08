@@ -41,7 +41,7 @@ export default function ReminderCard({
       aria-modal="false"
       aria-labelledby={`${id}-title`}
       aria-describedby={body ? `${id}-body` : undefined}
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] z-106 overflow-hidden rounded-3xl border border-line-strong bg-surface/95 shadow-[0_18px_60px_-18px_rgba(6,182,212,0.5)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-6 duration-500 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[23rem]"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem+var(--lf-gift-offset,0px))] z-106 overflow-hidden rounded-3xl border border-line-strong bg-surface/95 shadow-[0_18px_60px_-18px_rgba(6,182,212,0.5)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-6 duration-500 sm:inset-x-auto sm:bottom-[calc(1.25rem+var(--lf-gift-offset,0px))] sm:left-5 sm:w-[23rem]"
     >
       <div aria-hidden className="h-0.5 w-full bg-linear-to-r from-cyan-400 via-cyan-500 to-blue-500" />
       <button

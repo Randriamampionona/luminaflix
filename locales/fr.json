@@ -2054,5 +2054,33 @@
     "retry": "C'est fait, réessayer",
     "adblockHow": "Bloqueur : cliquez sur son icône dans le navigateur, puis « Désactiver sur ce site » (ou désactivez les protections de Brave pour LuminaFlix).",
     "vpnHow": "VPN : déconnectez-le (ou mettez LuminaFlix en exception), puis réessayez."
+  },
+  "giftFab": {
+    "eyebrow": "Cadeau",
+    "labelGuest": "Zéro pub, gratuitement",
+    "labelReady": "{hours} h sans pub offertes",
+    "buttonGuest": "Cadeau : du temps sans pub gratuit",
+    "buttonReady": "Cadeau : {hours} h sans pub à récupérer",
+    "free": "Gratuit",
+    "titleGuest": "Regardez sans pub, gratuitement",
+    "titleReady": "{hours} h sans pub vous attendent !",
+    "guestBody": "Créez votre compte gratuit et récupérez tout de suite 1 h sans pub, puis 1 h chaque jour et 12 h chaque semaine.",
+    "signUp": "Créer un compte gratuit",
+    "signIn": "J'ai déjà un compte",
+    "daily": "Cadeau du jour",
+    "weekly": "Cadeau de la semaine",
+    "ready": "Prêt à ouvrir",
+    "inMinutes": "Dans {m} min",
+    "inHours": "Dans {h} h {m} min",
+    "inDays": "Dans {n} j {h} h",
+    "startNow": "Récupérer et couper les pubs",
+    "keep": "Garder pour plus tard",
+    "started": "C'est parti ! Plus aucune pub pendant {hours} h.",
+    "kept": "+{hours} h ajoutées à votre réserve.",
+    "myGifts": "Voir",
+    "failed": "Impossible de récupérer le cadeau. Réessayez.",
+    "more": "Gagner plus de temps",
+    "snooze": "Masquer aujourd'hui",
+    "close": "Fermer"
   }
 }

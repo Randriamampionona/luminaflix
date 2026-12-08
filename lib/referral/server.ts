@@ -220,6 +220,22 @@ export async function claimGift(userId: string, kind: "daily" | "weekly"): Promi
   });
 }
 
+/**
+ * Floating gift button: which gifts are ready (0 = now), what is banked and
+ * how long ads are already off — read only (no account is created here).
+ */
+export async function getGiftState(userId: string) {
+  const now = Date.now();
+  const account = (await getDb().collection(ACCOUNTS).doc(userId).get()).data() as ReferralAccount | undefined;
+  return {
+    dailyInMs: Math.max(0, (account?.lastDailyAt || 0) + DAY - now),
+    weeklyInMs: Math.max(0, (account?.lastWeeklyAt || 0) + WEEK - now),
+    bankedMinutes: account?.bankedMinutes ?? 0,
+    adFreeRemainingMs: Math.max(0, (account?.adFreeUntil || 0) - now),
+  };
+}
+export type GiftState = Awaited<ReturnType<typeof getGiftState>>;
+
 /** What the member's dashboard shows (times are server times; `now` lets the browser count down). */
 export function dashboardOf(account: ReferralAccount) {
   const now = Date.now();
