@@ -3,6 +3,7 @@
 import { Gift } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useAccess } from "@/lib/ad-control/client";
 import { useAdFreeStatus } from "@/lib/ad-free";
 import AdWrapper from "./ad-wrapper";
 import NativeBannerAd from "./native-banner-ad";
@@ -15,11 +16,13 @@ import NativeBannerAd from "./native-banner-ad";
 export default function PageAd({ className }: { className?: string }) {
   const t = useTranslations("referral");
   const status = useAdFreeStatus();
-  if (status === "adfree") return null;
+  const access = useAccess();
+  // Ad-free member, or Adsterra turned off for this visitor (/admin-ads-control).
+  if (status === "adfree" || access?.ads.units.adsterra === false) return null;
   return (
     <div className={className}>
       <AdWrapper className="mb-2!">
-        {status === "ads" ? <NativeBannerAd /> : <div className="h-25" aria-hidden />}
+        {status === "ads" && access ? <NativeBannerAd /> : <div className="h-25" aria-hidden />}
       </AdWrapper>
       <div className="mb-12 flex justify-center px-4">
         <Link

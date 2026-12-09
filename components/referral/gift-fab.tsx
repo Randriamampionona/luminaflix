@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import SignInLink from "@/components/auth/sign-in-link";
+import { useAccess } from "@/lib/ad-control/client";
 import { isRememberedAdmin } from "@/lib/admin-flag";
 import { applyAdFreeRemaining, useAdFreeStatus } from "@/lib/ad-free";
 import { cn } from "@/lib/utils";
@@ -56,6 +57,8 @@ export default function GiftFab() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn } = useAuth();
   const adFree = useAdFreeStatus();
+  /** Ads all turned off for this visitor (/admin-ads-control): nothing to remove. */
+  const adsOff = useAccess()?.exempt === "ads-off";
   const [state, setState] = useState<GiftState | null>(null);
   const [appeared, setAppeared] = useState(false);
   const [open, setOpen] = useState(false);
@@ -126,7 +129,7 @@ export default function GiftFab() {
   const hiddenHere = HIDDEN_ON.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const snoozed = snoozedAt > 0 && now - snoozedAt < SNOOZE_MS;
   const relevant = state ? (state.signedIn ? readyKinds.length > 0 : true) : false;
-  const visible = appeared && isLoaded && !hiddenHere && !snoozed && !admin && adFree !== "adfree" && relevant;
+  const visible = appeared && isLoaded && !hiddenHere && !snoozed && !admin && !adsOff && adFree !== "adfree" && relevant;
 
   // Let the bottom-left floating things stack above the button.
   useEffect(() => {

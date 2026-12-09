@@ -1,3 +1,4 @@
+import { adUnitOn } from "@/lib/ad-control/client";
 import { isRememberedAdmin } from "@/lib/admin-flag";
 import { isAdFreeNow } from "@/lib/ad-free";
 
@@ -39,6 +40,11 @@ export const prerollLog = (...args: unknown[]) => console.info("[preroll]", ...a
 /** Should the next Play show an ad? */
 export function shouldShowPreroll(log = true): boolean {
   if (!PREROLL_VAST_URL) return false;
+  // HilltopAds turned off for this visitor (/admin-ads-control, decided by the server).
+  if (adUnitOn("hilltopads") === false) {
+    if (log) prerollLog("skipped: HilltopAds turned off (admin ads control)");
+    return false;
+  }
   if (isAdFreeNow()) {
     if (log) prerollLog("no ad: ad-free time running (referral rewards)");
     return false;

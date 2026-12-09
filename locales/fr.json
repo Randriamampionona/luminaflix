@@ -76,7 +76,8 @@
     "community": "Communauté",
     "communityReview": "Modération communauté",
     "feeds": "Actus",
-    "referral": "Sans pub"
+    "referral": "Sans pub",
+    "adsControl": "Contrôle des pubs"
   },
   "auth": {
     "signIn": "Connexion",
@@ -2082,5 +2083,98 @@
     "more": "Gagner plus de temps",
     "snooze": "Masquer aujourd'hui",
     "close": "Fermer"
+  },
+  "adsControl": {
+    "eyebrow": "Admin",
+    "title": "Contrôle",
+    "accent": "des pubs",
+    "description": "Coupez un réseau publicitaire pour tout le monde ou pour certains comptes / IP, pour toujours ou jusqu'à une date, et réglez le cycle des Smartlinks. Enregistré dans la base et appliqué par le serveur.",
+    "statusGlobal": "{on}/{total} formats actifs pour tout le monde",
+    "statusRules": "{n, plural, =0 {Aucune règle ciblée} one {# règle ciblée} other {# règles ciblées}}",
+    "lastSaved": "Dernière modification : {date}",
+    "globalTitle": "Réseaux publicitaires — tout le monde",
+    "globalHint": "Visiteurs et membres. Un format coupé revient tout seul à la date choisie (ou reste coupé jusqu'à ce que vous le réactiviez).",
+    "units": {
+      "monetag": {
+        "label": "Multi-Tag",
+        "hint": "Pop-unders et formats automatiques sur tout le site."
+      },
+      "smartlinks": {
+        "label": "Smartlinks",
+        "hint": "Nouvel onglet sur les premiers clics de chaque cycle (réglages plus bas)."
+      },
+      "adsterra": {
+        "label": "Social Bar + bannière native",
+        "hint": "Barre sociale et encart « Publicité » des pages."
+      },
+      "hilltopads": {
+        "label": "Pré-roll vidéo",
+        "hint": "Pub vidéo avant les films, dans les lecteurs."
+      },
+      "adsense": {
+        "label": "AdSense",
+        "hint": "Script Google AdSense sur tout le site."
+      }
+    },
+    "on": "Actif",
+    "offForever": "Coupé pour toujours",
+    "offUntil": "Coupé jusqu'au {date}",
+    "offHow": "Coupé :",
+    "forever": "Pour toujours",
+    "until": "Jusqu'au",
+    "untilDate": "Date et heure de réactivation",
+    "rulesTitle": "Règles ciblées",
+    "rulesHint": "Coupez des formats seulement pour certains ID utilisateurs (user_…) ou adresses IP (une IP exacte, ou un début suivi de * : 41.188.*).",
+    "ruleUnits": "Formats à couper",
+    "ruleTargets": "ID utilisateurs ou adresses IP (un par ligne)",
+    "myId": "mon ID",
+    "myIp": "mon IP",
+    "ruleDuration": "Durée",
+    "ruleNote": "Note (facultatif) — ex. « testeur », « réclamation »",
+    "addRule": "Ajouter la règle",
+    "ruleAdded": "Règle ajoutée — cliquez sur « Appliquer les modifications » pour l'activer.",
+    "badTargets": "Non reconnu : {list}",
+    "noUnit": "Choisissez au moins un format.",
+    "noTarget": "Ajoutez au moins un ID ou une IP.",
+    "noRules": "Aucune règle ciblée active.",
+    "removeRule": "Supprimer la règle (réactive les pubs)",
+    "smartTitle": "Cycle des Smartlinks",
+    "smartHint": "Un cycle démarre au premier clic : ses premiers clics ouvrent un Smartlink dans un nouvel onglet, les suivants fonctionnent normalement jusqu'à la fin du cycle.",
+    "captures": "Clics capturés par cycle (la liste se répète)",
+    "cycleN": "Cycle {n}",
+    "addCycle": "Ajouter un cycle",
+    "removeCycle": "Retirer le dernier cycle",
+    "capturesHint": "0 = aucun Smartlink pendant ce cycle. Ex. 2, 1 → 2 clics, puis 1, puis 2…",
+    "firstSec": "Durée du premier cycle (secondes)",
+    "stepSec": "Allongement à chaque cycle (secondes, 0 = durée fixe)",
+    "preview": "Aperçu",
+    "previewLine": "Cycle {n} : {clicks, plural, =0 {aucun clic} one {# clic} other {# clics}} · {seconds} s",
+    "defaultIs": "Par défaut : {clicks} clics · {first} s, puis +{step} s par cycle.",
+    "historyTitle": "Historique",
+    "logApply": "Modifications appliquées",
+    "logReset": "Réinitialisation",
+    "logSummary": "coupés pour tous : {off} · {rules} règle(s) · Smartlinks {clicks} clics, {first} s +{step} s",
+    "unsaved": "Modifications non enregistrées",
+    "upToDate": "Tout est enregistré",
+    "reset": "Réinitialiser par défaut",
+    "resetConfirm": "Tout réactiver et revenir au cycle par défaut ?",
+    "resetYes": "Oui, réinitialiser",
+    "cancel": "Annuler",
+    "apply": "Appliquer les modifications",
+    "applied": "Modifications appliquées — effectives au prochain chargement de page des visiteurs.",
+    "resetDone": "Réglages par défaut restaurés.",
+    "errors": {
+      "INVALID": "Données invalides.",
+      "BAD_DATE": "Une date de réactivation est invalide ou déjà passée.",
+      "TOO_MANY_RULES": "Trop de règles (200 maximum).",
+      "RULE_NO_UNIT": "Une règle n'a aucun format sélectionné.",
+      "RULE_NO_TARGET": "Une règle n'a aucun ID ni IP.",
+      "TOO_MANY_TARGETS": "Trop d'ID / IP dans une règle (500 maximum).",
+      "BAD_TARGET": "Un ID utilisateur ou une IP est invalide.",
+      "BAD_CAPTURES": "Clics par cycle : de 1 à 6 cycles, 0 à 5 clics chacun.",
+      "BAD_DURATION": "Durées : 1 à 3600 s pour le premier cycle, 0 à 600 s d'allongement.",
+      "FORBIDDEN": "Réservé à l'administrateur.",
+      "UNKNOWN": "Enregistrement impossible. Réessayez."
+    }
   }
 }

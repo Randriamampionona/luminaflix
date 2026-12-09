@@ -76,7 +76,8 @@
     "community": "Community",
     "communityReview": "Community review",
     "feeds": "News",
-    "referral": "No ads"
+    "referral": "No ads",
+    "adsControl": "Ads control"
   },
   "auth": {
     "signIn": "Sign in",
@@ -2082,5 +2083,98 @@
     "more": "Earn more time",
     "snooze": "Hide for today",
     "close": "Close"
+  },
+  "adsControl": {
+    "eyebrow": "Admin",
+    "title": "Ads",
+    "accent": "control",
+    "description": "Turn an ad network off for everyone or for some accounts / IPs, for good or until a date, and set the Smartlink cycle. Stored in the database and enforced by the server.",
+    "statusGlobal": "{on}/{total} formats on for everyone",
+    "statusRules": "{n, plural, =0 {No targeted rule} one {# targeted rule} other {# targeted rules}}",
+    "lastSaved": "Last change: {date}",
+    "globalTitle": "Ad networks — everyone",
+    "globalHint": "Visitors and members. A format turned off comes back by itself at the chosen date (or stays off until you turn it back on).",
+    "units": {
+      "monetag": {
+        "label": "Multi-Tag",
+        "hint": "Pop-unders and automatic formats across the site."
+      },
+      "smartlinks": {
+        "label": "Smartlinks",
+        "hint": "New tab on the first clicks of each cycle (settings below)."
+      },
+      "adsterra": {
+        "label": "Social Bar + native banner",
+        "hint": "Social bar and the « Advertisement » box on pages."
+      },
+      "hilltopads": {
+        "label": "Video pre-roll",
+        "hint": "Video ad before movies, in the players."
+      },
+      "adsense": {
+        "label": "AdSense",
+        "hint": "Google AdSense script across the site."
+      }
+    },
+    "on": "On",
+    "offForever": "Off for good",
+    "offUntil": "Off until {date}",
+    "offHow": "Off:",
+    "forever": "For good",
+    "until": "Until",
+    "untilDate": "Reactivation date and time",
+    "rulesTitle": "Targeted rules",
+    "rulesHint": "Turn formats off only for some user IDs (user_…) or IP addresses (an exact IP, or a start followed by *: 41.188.*).",
+    "ruleUnits": "Formats to turn off",
+    "ruleTargets": "User IDs or IP addresses (one per line)",
+    "myId": "my ID",
+    "myIp": "my IP",
+    "ruleDuration": "Duration",
+    "ruleNote": "Note (optional) — e.g. « tester », « complaint »",
+    "addRule": "Add the rule",
+    "ruleAdded": "Rule added — click « Apply changes » to activate it.",
+    "badTargets": "Not recognised: {list}",
+    "noUnit": "Pick at least one format.",
+    "noTarget": "Add at least one ID or IP.",
+    "noRules": "No active targeted rule.",
+    "removeRule": "Delete the rule (ads come back)",
+    "smartTitle": "Smartlink cycle",
+    "smartHint": "A cycle starts at the first click: its first clicks open a Smartlink in a new tab, the next ones work normally until the cycle ends.",
+    "captures": "Clicks captured per cycle (the list repeats)",
+    "cycleN": "Cycle {n}",
+    "addCycle": "Add a cycle",
+    "removeCycle": "Remove the last cycle",
+    "capturesHint": "0 = no Smartlink during that cycle. E.g. 2, 1 → 2 clicks, then 1, then 2…",
+    "firstSec": "First cycle length (seconds)",
+    "stepSec": "Added each cycle (seconds, 0 = fixed length)",
+    "preview": "Preview",
+    "previewLine": "Cycle {n}: {clicks, plural, =0 {no click} one {# click} other {# clicks}} · {seconds} s",
+    "defaultIs": "Default: {clicks} clicks · {first} s, then +{step} s per cycle.",
+    "historyTitle": "History",
+    "logApply": "Changes applied",
+    "logReset": "Reset",
+    "logSummary": "off for everyone: {off} · {rules} rule(s) · Smartlinks {clicks} clicks, {first} s +{step} s",
+    "unsaved": "Unsaved changes",
+    "upToDate": "Everything is saved",
+    "reset": "Reset to default",
+    "resetConfirm": "Turn everything back on and restore the default cycle?",
+    "resetYes": "Yes, reset",
+    "cancel": "Cancel",
+    "apply": "Apply changes",
+    "applied": "Changes applied — visitors get them on their next page load.",
+    "resetDone": "Default settings restored.",
+    "errors": {
+      "INVALID": "Invalid data.",
+      "BAD_DATE": "A reactivation date is invalid or already past.",
+      "TOO_MANY_RULES": "Too many rules (200 max).",
+      "RULE_NO_UNIT": "A rule has no format selected.",
+      "RULE_NO_TARGET": "A rule has no user ID or IP.",
+      "TOO_MANY_TARGETS": "Too many IDs / IPs in a rule (500 max).",
+      "BAD_TARGET": "A user ID or IP is invalid.",
+      "BAD_CAPTURES": "Clicks per cycle: 1 to 6 cycles, 0 to 5 clicks each.",
+      "BAD_DURATION": "Durations: 1–3600 s for the first cycle, 0–600 s added per cycle.",
+      "FORBIDDEN": "Admin only.",
+      "UNKNOWN": "Couldn't save. Please try again."
+    }
   }
 }

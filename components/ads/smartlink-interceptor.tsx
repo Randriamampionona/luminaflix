@@ -4,11 +4,21 @@ import { isAdFreeNow } from "@/lib/ad-free";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef } from "react";
 import { isCurrentUserAdmin } from "@/action/is-admin.action";
+import { adUnitOn, loadAccess, smartlinkCycle } from "@/lib/ad-control/client";
 import { ADMIN_FLAG_KEY as ADMIN_KEY, isRememberedAdmin } from "@/lib/admin-flag";
 import { refundSmartlinkClick, smartlinkFor, takeSmartlinkClick } from "@/lib/smartlinks";
 
 /** Pages where Smartlinks never trigger (accounts, checks, splash, offline, admin). */
-const EXCLUDED_PATHS = ["/sign-in", "/sign-up", "/bot-filter", "/launch", "/offline", "/analytics", "/media-infos"];
+const EXCLUDED_PATHS = [
+  "/sign-in",
+  "/sign-up",
+  "/bot-filter",
+  "/launch",
+  "/offline",
+  "/analytics",
+  "/media-infos",
+  "/admin-ads-control",
+];
 
 /** Elements that are not "CTAs": closing things, toggles, ads, sign-in forms, form fields. */
 const NOT_A_CTA = [
@@ -96,6 +106,7 @@ export default function SmartlinkInterceptor() {
   }, [isLoaded, isSignedIn]);
 
   useEffect(() => {
+    void loadAccess();
     const onClick = (e: MouseEvent) => {
       // Real left clicks only (no new-tab / modified clicks, no scripted clicks).
       if (!e.isTrusted || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
@@ -104,9 +115,13 @@ export default function SmartlinkInterceptor() {
       if (isAdmin.current || isRememberedAdmin() || EXCLUDED_PATHS.some((p) => window.location.pathname.startsWith(p))) return;
       // Ad-free time (referral rewards): no Smartlinks at all.
       if (isAdFreeNow()) return;
+      // The server's settings for this visitor (/admin-ads-control): Smartlinks
+      // on or off, and the cycle. Nothing is captured before they are known.
+      const cycle = smartlinkCycle();
+      if (!cycle || adUnitOn("smartlinks") !== true) return;
       const target = e.target instanceof Element ? e.target.closest("a[href], button, [role='button']") : null;
       if (!target || !isCta(target)) return;
-      if (!takeSmartlinkClick()) return;
+      if (!takeSmartlinkClick(cycle)) return;
 
       const opened = window.open(smartlinkFor(ctaKey(target)), "_blank");
       if (!opened) {

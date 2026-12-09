@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Clapperboard,
   Download,
+  Megaphone,
   Menu,
   Search,
   ShieldCheck,
@@ -47,6 +48,7 @@ const ADMIN_ITEMS = [
   { key: "analytics", href: "/analytics", icon: BarChart3 },
   { key: "mediaInfos", href: "/media-infos", icon: Clapperboard },
   { key: "communityReview", href: "/community/review", icon: ShieldCheck },
+  { key: "adsControl", href: "/admin-ads-control", icon: Megaphone },
 ] as const;
 
 export const Logo = memo(function Logo({ size = "md" }: { size?: "sm" | "md" }) {

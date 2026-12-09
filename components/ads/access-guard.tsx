@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { rememberAdmin } from "@/lib/admin-flag";
+import { loadAccess } from "@/lib/ad-control/client";
 
 const OVERLAY_ID = "lf-access-guard";
 /** Pages that stay open: the way out (/referral, accounts) and the legal / help pages. */
@@ -63,15 +63,11 @@ async function detectAdblock(): Promise<boolean> {
   return reachable("/api/version");
 }
 
-async function checkAccess(): Promise<Detection | null> {
-  const [access, adblock] = await Promise.all([
-    fetch("/api/access-check", { cache: "no-store" })
-      .then((res) => (res.ok ? (res.json() as Promise<{ disabled?: boolean; exempt?: string | null; vpn?: boolean }>) : null))
-      .catch(() => null),
-    detectAdblock().catch(() => false),
-  ]);
-  // The server recognised the admin: no Smartlinks / pre-roll in this tab either.
-  if (access?.exempt === "admin") rememberAdmin();
+async function checkAccess(force: boolean): Promise<Detection | null> {
+  // Same request as the ad formats (lib/ad-control/client.ts): asked once per page load.
+  const [access, adblock] = await Promise.all([loadAccess(force), detectAdblock().catch(() => false)]);
+  // No screen for the admin, ad-free members, visitors whose ads are all off,
+  // or when ACCESS_GUARD=off.
   if (access?.disabled || access?.exempt) return null;
   const vpn = access?.vpn === true;
   return adblock || vpn ? { adblock, vpn } : null;
@@ -108,8 +104,11 @@ export default function AccessGuard() {
     const accountChanged = previous !== undefined && userId !== undefined && previous !== userId;
     if (started.current && !accountChanged) return;
     started.current = true;
-    if (BOT_UA.test(navigator.userAgent)) return;
-    void checkAccess().then((result) => {
+    if (BOT_UA.test(navigator.userAgent)) {
+      void loadAccess(accountChanged);
+      return;
+    }
+    void checkAccess(accountChanged).then((result) => {
       if (mounted.current) setDetected(result);
     });
   }, [userId]);

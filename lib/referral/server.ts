@@ -234,7 +234,6 @@ export async function getGiftState(userId: string) {
     adFreeRemainingMs: Math.max(0, (account?.adFreeUntil || 0) - now),
   };
 }
-export type GiftState = Awaited<ReturnType<typeof getGiftState>>;
 
 /** What the member's dashboard shows (times are server times; `now` lets the browser count down). */
 export function dashboardOf(account: ReferralAccount) {
