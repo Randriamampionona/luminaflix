@@ -2095,9 +2095,21 @@
     "globalTitle": "Réseaux publicitaires — tout le monde",
     "globalHint": "Visiteurs et membres. Un format coupé revient tout seul à la date choisie (ou reste coupé jusqu'à ce que vous le réactiviez).",
     "units": {
-      "monetag": {
-        "label": "Multi-Tag",
-        "hint": "Pop-unders et formats automatiques sur tout le site."
+      "monetagInPage": {
+        "label": "In-Page Push · Fantastic",
+        "hint": "Bannières façon notification affichées dans la page."
+      },
+      "monetagVignette": {
+        "label": "Vignette · Good",
+        "hint": "Pub plein écran entre deux pages."
+      },
+      "monetagPush": {
+        "label": "Push · Pungent",
+        "hint": "Demande d'autorisation de notifications Monetag, puis pubs en notification."
+      },
+      "monetagOnclick": {
+        "label": "Onclick · Fabulous",
+        "hint": "Pop-under ouvert au clic."
       },
       "smartlinks": {
         "label": "Smartlinks",
@@ -2175,6 +2187,7 @@
       "BAD_DURATION": "Durées : 1 à 3600 s pour le premier cycle, 0 à 600 s d'allongement.",
       "FORBIDDEN": "Réservé à l'administrateur.",
       "UNKNOWN": "Enregistrement impossible. Réessayez."
-    }
+    },
+    "legacyMonetag": "Monetag Multi-Tag (ancien)"
   }
 }

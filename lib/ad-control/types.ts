@@ -4,10 +4,36 @@
  * the browser (only receives the result for its own visitor).
  */
 
-/** Every ad format of the app, by network. */
-export const AD_UNITS = ["monetag", "smartlinks", "adsterra", "hilltopads", "adsense"] as const;
+/**
+ * Every ad format of the app, by network. Monetag has one entry per tag
+ * (In-Page Push, Vignette, Push, Onclick) so each can be turned off alone.
+ */
+const MONETAG_UNITS = ["monetagInPage", "monetagVignette", "monetagPush", "monetagOnclick"] as const;
+export const AD_UNITS = [...MONETAG_UNITS, "smartlinks", "adsterra", "hilltopads", "adsense"] as const;
 export type AdUnit = (typeof AD_UNITS)[number];
 const isAdUnit = (value: unknown): value is AdUnit => AD_UNITS.includes(value as AdUnit);
+
+/**
+ * Settings saved before the Monetag split used one "monetag" entry (the old
+ * Multi-Tag): it now stands for the 4 Monetag tags.
+ */
+const LEGACY_MONETAG = "monetag";
+const expandUnits = (units: unknown[]): AdUnit[] => [
+  ...new Set(units.flatMap((u) => (u === LEGACY_MONETAG ? [...MONETAG_UNITS] : isAdUnit(u) ? [u] : []))),
+];
+
+/** Brings a stored config up to date (old "monetag" → the 4 Monetag tags). */
+export function upgradeConfig(config: AdControlConfig): AdControlConfig {
+  const global = { ...config.global } as Record<string, AdOff | undefined>;
+  const legacy = global[LEGACY_MONETAG];
+  delete global[LEGACY_MONETAG];
+  if (legacy) for (const unit of MONETAG_UNITS) global[unit] ??= legacy;
+  return {
+    ...config,
+    global: global as AdControlConfig["global"],
+    rules: config.rules.map((rule) => ({ ...rule, units: expandUnits(rule.units as unknown[]) })),
+  };
+}
 
 export interface SmartlinkCycleConfig {
   /** Clicks opening a Smartlink in cycle 1, 2, 3… (then the list repeats). */
@@ -102,7 +128,11 @@ export function validateConfig(input: unknown, now = Date.now()): { ok: true; co
   if (!body || typeof body !== "object") return { ok: false, error: "INVALID" };
 
   const global: AdControlConfig["global"] = {};
-  for (const [unit, off] of Object.entries(body.global ?? {})) {
+  const legacyGlobal = (body.global ?? {}) as Record<string, AdOff | undefined>;
+  const entries = Object.entries(legacyGlobal).flatMap(([unit, off]) =>
+    unit === LEGACY_MONETAG ? MONETAG_UNITS.map((u) => [u, legacyGlobal[u] ?? off] as const) : [[unit, off] as const],
+  );
+  for (const [unit, off] of entries) {
     if (!isAdUnit(unit) || !off) continue;
     if (off.until === null) global[unit] = { until: null };
     else if (Number(off.until) <= now) continue; // already back on
@@ -119,7 +149,7 @@ export function validateConfig(input: unknown, now = Date.now()): { ok: true; co
   for (const raw of rawRules) {
     if (!raw || typeof raw !== "object") return { ok: false, error: "INVALID" };
     if (raw.until !== null && Number(raw.until) <= now) continue; // ended
-    const units = [...new Set((raw.units ?? []).filter(isAdUnit))];
+    const units = expandUnits(raw.units ?? []);
     const userIds = [...new Set((raw.userIds ?? []).map((v) => String(v).trim()).filter(Boolean))];
     const ips = [...new Set((raw.ips ?? []).map((v) => normalizeIp(String(v))).filter(Boolean))];
     if (units.length === 0) return { ok: false, error: "RULE_NO_UNIT" };

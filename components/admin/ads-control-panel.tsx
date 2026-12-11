@@ -34,7 +34,10 @@ import { cn } from "@/lib/utils";
 
 /** Network of each format (for grouping / labels). */
 const NETWORK: Record<AdUnit, string> = {
-  monetag: "Monetag",
+  monetagInPage: "Monetag",
+  monetagVignette: "Monetag",
+  monetagPush: "Monetag",
+  monetagOnclick: "Monetag",
   smartlinks: "Monetag",
   adsterra: "Adsterra",
   hilltopads: "HilltopAds",
@@ -200,7 +203,8 @@ export default function AdsControlPanel({
 
   const date = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }), [locale]);
   const dirty = comparable(draft, now) !== comparable(saved, now);
-  const unitLabel = (u: AdUnit) => t(`units.${u}.label`);
+  // History entries saved before the Monetag split may name the old "monetag" (Multi-Tag).
+  const unitLabel = (u: string) => (AD_UNITS.includes(u as AdUnit) ? t(`units.${u as AdUnit}.label`) : t("legacyMonetag"));
 
   const setGlobal = (unit: AdUnit, off: { until: number | null } | null) =>
     setDraft((d) => {
@@ -554,7 +558,7 @@ export default function AdsControlPanel({
                 <span className="font-bold text-foreground">{entry.action === "reset" ? t("logReset") : t("logApply")}</span>
                 <span>
                   {t("logSummary", {
-                    off: entry.globalOff.length ? entry.globalOff.map((u) => unitLabel(u as AdUnit)).join(", ") : "—",
+                    off: entry.globalOff.length ? entry.globalOff.map((u) => unitLabel(u)).join(", ") : "—",
                     rules: entry.rules,
                     clicks: entry.smartlink.captures.join("/"),
                     first: entry.smartlink.firstSec,

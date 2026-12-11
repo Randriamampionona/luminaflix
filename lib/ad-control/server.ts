@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { getDb, logFirebaseError } from "@/lib/firebase-admin";
-import { type AdControlConfig, AD_UNITS, defaultConfig, isActiveOff } from "./types";
+import { type AdControlConfig, AD_UNITS, defaultConfig, isActiveOff, upgradeConfig } from "./types";
 
 /**
  * Ad control, stored in Firestore:
@@ -20,13 +20,13 @@ async function readFromDb(): Promise<AdControlConfig> {
   const data = (await getDb().collection(COLLECTION).doc(DOC).get()).data() as Partial<AdControlConfig> | undefined;
   const base = defaultConfig();
   if (!data) return base;
-  return {
+  return upgradeConfig({
     global: data.global ?? {},
     rules: Array.isArray(data.rules) ? data.rules : [],
     smartlink: data.smartlink?.captures?.length ? data.smartlink : base.smartlink,
     updatedAt: data.updatedAt ?? 0,
     updatedBy: data.updatedBy ?? null,
-  };
+  });
 }
 
 /** Current settings (cached 30 s; falls back to the defaults if Firestore can't be read). */

@@ -2095,9 +2095,21 @@
     "globalTitle": "Ad networks — everyone",
     "globalHint": "Visitors and members. A format turned off comes back by itself at the chosen date (or stays off until you turn it back on).",
     "units": {
-      "monetag": {
-        "label": "Multi-Tag",
-        "hint": "Pop-unders and automatic formats across the site."
+      "monetagInPage": {
+        "label": "In-Page Push · Fantastic",
+        "hint": "Notification-style banners shown inside the page."
+      },
+      "monetagVignette": {
+        "label": "Vignette · Good",
+        "hint": "Full-screen ad between two pages."
+      },
+      "monetagPush": {
+        "label": "Push · Pungent",
+        "hint": "Monetag notification permission request, then ads as notifications."
+      },
+      "monetagOnclick": {
+        "label": "Onclick · Fabulous",
+        "hint": "Pop-under opened on click."
       },
       "smartlinks": {
         "label": "Smartlinks",
@@ -2175,6 +2187,7 @@
       "BAD_DURATION": "Durations: 1–3600 s for the first cycle, 0–600 s added per cycle.",
       "FORBIDDEN": "Admin only.",
       "UNKNOWN": "Couldn't save. Please try again."
-    }
+    },
+    "legacyMonetag": "Monetag Multi-Tag (old)"
   }
 }

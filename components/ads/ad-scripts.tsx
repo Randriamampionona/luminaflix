@@ -8,7 +8,7 @@ import { useAdFreeStatus } from "@/lib/ad-free";
 const ADSENSE_CLIENT = "ca-pub-5906051574535378";
 
 /**
- * Every site-wide ad script (Monetag Multi-Tag, Google AdSense, Adsterra Social
+ * Every site-wide ad script (Monetag In-Page Push, Vignette, Push and Onclick tags, Google AdSense, Adsterra Social
  * Bar), loaded only when the visitor isn't ad-free — a member with running
  * ad-free time gets none of them — and only the networks the server allows for
  * this visitor (/admin-ads-control: switches, targeted rules, end dates).
@@ -25,14 +25,27 @@ export default function AdScripts() {
   const on = access.ads.units;
   return (
     <>
-      {/* Monetag Multi-Tag */}
-      {on.monetag && (
+      {/* Monetag — one tag per format, each with its own switch in /admin-ads-control */}
+      {/* In-Page Push · Fantastic tag */}
+      {on.monetagInPage && (
+        <Script id="monetag-inpage" src="https://nap5k.com/tag.min.js" data-zone="12188777" strategy="afterInteractive" />
+      )}
+      {/* Vignette · Good tag */}
+      {on.monetagVignette && (
+        <Script id="monetag-vignette" src="https://n6wxm.com/vignette.min.js" data-zone="12471037" strategy="afterInteractive" />
+      )}
+      {/* Push · Pungent tag */}
+      {on.monetagPush && (
         <Script
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="305653"
+          id="monetag-push"
+          src="https://5gvci.com/act/files/tag.min.js?z=12471052"
           strategy="afterInteractive"
           data-cfasync="false"
         />
+      )}
+      {/* Onclick · Fabulous tag */}
+      {on.monetagOnclick && (
+        <Script id="monetag-onclick" src="https://al5sm.com/tag.min.js" data-zone="12471055" strategy="afterInteractive" />
       )}
       {/* Google AdSense */}
       {on.adsense && (
