@@ -8,17 +8,22 @@ type FrLang = "vf" | "vostfr";
 
 interface FrAvailability {
   /**
-   * checking → VIDZY hasn't answered yet, or VIDZY didn't confirm and Frembed hasn't answered yet;
-   * available → VIDZY or Frembed confirmed; unavailable → both APIs answered "no";
+   * checking → waiting for a player earlier in the order (VIDZY → HeiwaStream → Frembed);
+   * available → one of them confirmed; unavailable → the three APIs answered "no";
    * unknown → no confirmation and at least one API gave no valid answer in time.
    */
   status: Status;
-  /** French player that has the title: VIDZY first, then Frembed. */
-  provider: "vidzy" | "frembed" | null;
+  /** French player that has the title, first in the order VIDZY → HeiwaStream → Frembed. */
+  provider: "vidzy" | "heiwa" | "frembed" | null;
   /** VIDZY languages (only when VIDZY's API confirmed it has the title). */
   langs: FrLang[];
   /** VIDZY's API answer: true / false, or null (no valid answer / not answered yet). */
   vidzy: boolean | null;
+  /** HeiwaStream's API answer and languages (each HeiwaStream server only for its confirmed language). */
+  heiwa: boolean | null;
+  heiwaLangs: FrLang[];
+  /** HeiwaStream still being asked (its servers wait, greyed out). */
+  heiwaPending: boolean;
   /** Frembed's API answers (by TMDB id; and by IMDb id for movies). Each Frembed server only when true. */
   frembed: boolean | null;
   frembedImdb: boolean | null;
@@ -28,6 +33,10 @@ interface FrAvailability {
 
 interface VidzyPart {
   vidzy: boolean | null;
+  langs: FrLang[];
+}
+interface HeiwaPart {
+  heiwa: boolean | null;
   langs: FrLang[];
 }
 interface FrembedPart {
@@ -41,10 +50,15 @@ const OFF: FrAvailability = {
   provider: null,
   langs: [],
   vidzy: null,
+  heiwa: null,
+  heiwaLangs: [],
+  heiwaPending: false,
   frembed: null,
   frembedImdb: null,
   frembedPending: false,
 };
+const readLangs = (value: unknown): FrLang[] =>
+  Array.isArray(value) ? value.filter((l): l is FrLang => l === "vf" || l === "vostfr") : [];
 
 /** One live request (no cache, unique URL). */
 async function ask<T>(url: string, read: (body: Record<string, unknown>) => T, fallback: T): Promise<T> {
@@ -57,30 +71,42 @@ async function ask<T>(url: string, read: (body: Record<string, unknown>) => T, f
   }
 }
 
-function combine(vidzy: VidzyPart | undefined, frembed: FrembedPart | undefined, isMovie: boolean): FrAvailability {
+function combine(
+  vidzy: VidzyPart | undefined,
+  heiwa: HeiwaPart | undefined,
+  frembed: FrembedPart | undefined,
+  isMovie: boolean,
+): FrAvailability {
   const v = vidzy?.vidzy ?? null;
+  const h = heiwa?.heiwa ?? null;
   const f = frembed?.frembed ?? null;
   const fi = isMovie ? (frembed?.frembedImdb ?? null) : false;
   const base = {
     langs: v ? (vidzy?.langs ?? []) : [],
     vidzy: v,
+    heiwa: h,
+    heiwaLangs: h ? (heiwa?.langs ?? []) : [],
+    heiwaPending: !heiwa,
     frembed: f,
     frembedImdb: isMovie ? fi : null,
     frembedPending: !frembed,
   };
-  // VIDZY has priority: confirmed → playable right away, without waiting for Frembed.
+  // Order VIDZY → HeiwaStream → Frembed: the first one that confirms plays,
+  // without waiting for the ones after it.
   if (v === true) return { ...base, status: "available", provider: "vidzy" };
-  if (!vidzy || !frembed) return { ...base, status: "checking", provider: null };
+  if (!vidzy) return { ...base, status: "checking", provider: null };
+  if (h === true) return { ...base, status: "available", provider: "heiwa" };
+  if (!heiwa || !frembed) return { ...base, status: "checking", provider: null };
   if (f === true || fi === true) return { ...base, status: "available", provider: "frembed" };
-  if (v === false && f === false && fi === false) return { ...base, status: "unavailable", provider: null };
+  if (v === false && h === false && f === false && fi === false) return { ...base, status: "unavailable", provider: null };
   return { ...base, status: "unknown", provider: null };
 }
 
 /**
- * Which French player has this movie / episode: VIDZY and Frembed are asked
- * separately and at the same time (app/api/player/availability/vidzy and
- * …/frembed), live, with no cache. VIDZY's answer is used as soon as it
- * arrives; Frembed's servers appear when Frembed has answered.
+ * Which French player has this movie / episode: VIDZY, HeiwaStream and Frembed
+ * are asked separately and at the same time (app/api/player/availability/vidzy,
+ * …/heiwa and …/frembed), live, with no cache. The first in that order that
+ * confirms is used as soon as the ones before it have answered.
  */
 export function useFrembedAvailability({
   kind,
@@ -108,20 +134,26 @@ export function useFrembedAvailability({
   }
   const query = params.toString();
   const key = `${query}#${round}`;
-  const [parts, setParts] = useState<{ key: string; vidzy?: VidzyPart; frembed?: FrembedPart }>({ key: "" });
+  const [parts, setParts] = useState<{ key: string; vidzy?: VidzyPart; heiwa?: HeiwaPart; frembed?: FrembedPart }>({
+    key: "",
+  });
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
     void ask<VidzyPart>(
       `/api/player/availability/vidzy?${query}`,
-      (b) => ({
-        vidzy: bool(b.vidzy),
-        langs: Array.isArray(b.langs) ? b.langs.filter((l): l is FrLang => l === "vf" || l === "vostfr") : [],
-      }),
+      (b) => ({ vidzy: bool(b.vidzy), langs: readLangs(b.langs) }),
       { vidzy: null, langs: [] },
     ).then((vidzy) => {
       if (active) setParts((prev) => ({ ...(prev.key === key ? prev : { key }), vidzy }));
+    });
+    void ask<HeiwaPart>(
+      `/api/player/availability/heiwa?${query}`,
+      (b) => ({ heiwa: bool(b.heiwa), langs: readLangs(b.langs) }),
+      { heiwa: null, langs: [] },
+    ).then((heiwa) => {
+      if (active) setParts((prev) => ({ ...(prev.key === key ? prev : { key }), heiwa }));
     });
     void ask<FrembedPart>(
       `/api/player/availability/frembed?${query}`,
@@ -137,5 +169,5 @@ export function useFrembedAvailability({
 
   if (!enabled) return OFF;
   const current = parts.key === key ? parts : { key };
-  return combine(current.vidzy, current.frembed, kind === "movie");
+  return combine(current.vidzy, current.heiwa, current.frembed, kind === "movie");
 }

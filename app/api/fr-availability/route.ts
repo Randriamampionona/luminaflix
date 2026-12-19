@@ -20,7 +20,8 @@ async function statusFor(kind: FrKind, id: string): Promise<Status> {
     const r = await checkFrAvailability(kind, id, { attempts: 2 });
     if (r.available === null) return "unknown";
     if (!r.available) return "none";
-    if (r.provider === "vidzy") {
+    // VIDZY / HeiwaStream say which languages they have.
+    if ((r.provider === "vidzy" || r.provider === "heiwa") && r.langs.length) {
       return r.langs.includes("vf") && r.langs.includes("vostfr") ? "both" : r.langs.includes("vf") ? "vf" : "vostfr";
     }
     return /vostfr/i.test(r.version ?? "") ? "vostfr" : "fr";

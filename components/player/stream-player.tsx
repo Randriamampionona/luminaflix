@@ -167,14 +167,21 @@ export default function StreamPlayer({
     enabled: true,
     round: checkRound,
   });
-  // VIDZY and Frembed servers are listed only when their own API confirmed the
-  // title: VIDZY for its languages (VF, VOSTFR or both); Frembed TMDB / IMDb each
-  // for its own id. While the check runs they're shown, greyed out (Play waits);
-  // Frembed's servers stay greyed while Frembed is still being asked.
+  // French servers are listed only when their own API confirmed the title:
+  // VIDZY and HeiwaStream for their languages (VF, VOSTFR or both); Frembed
+  // TMDB / IMDb each for its own id. While the check runs they're shown, greyed
+  // out (Play waits); HeiwaStream's / Frembed's servers stay greyed while they're still being asked.
   const isFrembed = (p: Provider) => p.id.startsWith("frembed");
+  const isHeiwa = (p: Provider) => p.id.startsWith("heiwa_");
+  const pendingServer = (p: Provider) =>
+    (isFrembed(p) && availability.frembedPending) || (isHeiwa(p) && availability.heiwaPending);
   const confirmed = (p: Provider) => {
     if (p.id.startsWith("vidzy_")) {
       return availability.vidzy === true && availability.langs.includes(p.id.slice(6) as "vf" | "vostfr");
+    }
+    if (isHeiwa(p) && availability.heiwaPending) return true;
+    if (isHeiwa(p)) {
+      return availability.heiwa === true && availability.heiwaLangs.includes(p.id.slice(6) as "vf" | "vostfr");
     }
     if (isFrembed(p) && availability.frembedPending) return true;
     if (p.id === "frembed_surf_IMDB") return availability.frembedImdb === true && !!imdbId;
@@ -184,12 +191,15 @@ export default function StreamPlayer({
   const providers = (
     isFrenchTab && availability.status !== "checking" ? activeGroup.providers.filter(confirmed) : activeGroup.providers
   )
-    // VIDZY always stays on top of the French tab; the other servers are ranked by
-    // the one that worked last time, then by visitors' reports.
+    // VIDZY then HeiwaStream always stay on top of the French tab; the other
+    // servers are ranked by the one that worked last time, then by visitors' reports.
     .map((p, index) => ({
       p,
       index,
-      rank: (isFrenchTab && p.id.startsWith("vidzy_") ? 1000 : 0) + (p.id === remembered ? 100 : 0) + health.rank(p.id),
+      rank:
+        (isFrenchTab && p.id.startsWith("vidzy_") ? 1000 : isFrenchTab && isHeiwa(p) ? 500 : 0) +
+        (p.id === remembered ? 100 : 0) +
+        health.rank(p.id),
     }))
     .sort((a, b) => b.rank - a.rank || a.index - b.index)
     .map(({ p }) => p);
@@ -198,6 +208,7 @@ export default function StreamPlayer({
   const frenchEmpty = isFrenchTab && availability.status !== "checking" && providers.length === 0;
   const autoSourceId =
     (isFrenchTab && availability.provider === "vidzy" && availability.langs[0] && `vidzy_${availability.langs[0]}`) ||
+    (isFrenchTab && availability.provider === "heiwa" && availability.heiwaLangs[0] && `heiwa_${availability.heiwaLangs[0]}`) ||
     (isFrenchTab && availability.provider === "frembed" && firstOf("frembed")) ||
     // Neither has it: the first French server that isn't VIDZY (the notice offers English).
     (isFrenchTab && availability.status === "unavailable" && (firstOf("frembed") ?? providers[0]?.id)) ||
@@ -205,15 +216,21 @@ export default function StreamPlayer({
     activeGroup.providers[0].id;
   // Which server plays, in order:
   //  1. the one the user picked (if still listed — e.g. VOSTFR may not exist);
-  //  2. VIDZY whenever it has the title (the language used last time if VIDZY has it, else its first);
+  //  2. VIDZY whenever it has the title (the language used last time if VIDZY has it, else its first),
+  //     else HeiwaStream the same way;
   //  3. while the check is running, VIDZY is shown selected (Play waits for the answer);
   //  4. the server that worked last time, then the automatic choice (Frembed, then English).
   const vidzyHasIt = isFrenchTab && availability.provider === "vidzy" && availability.langs.length > 0;
+  const heiwaHasIt = isFrenchTab && availability.provider === "heiwa" && availability.heiwaLangs.length > 0;
   const activeSource: Provider =
     providers.find((p) => p.id === sourceId) ??
     (vidzyHasIt
       ? (providers.find((p) => p.id === remembered && p.id.startsWith("vidzy_")) ??
         providers.find((p) => p.id === `vidzy_${availability.langs[0]}`))
+      : undefined) ??
+    (heiwaHasIt
+      ? (providers.find((p) => p.id === remembered && isHeiwa(p)) ??
+        providers.find((p) => p.id === `heiwa_${availability.heiwaLangs[0]}`))
       : undefined) ??
     (isFrenchTab && availability.status === "checking"
       ? (providers.find((p) => p.id === remembered && p.id.startsWith("vidzy_")) ??
@@ -334,7 +351,8 @@ export default function StreamPlayer({
     if (next && next.id !== activeSource.id) selectSource(next.id);
   };
 
-  const onFrenchPlayer = isFrenchTab && (activeSource.id.startsWith("vidzy_") || activeSource.id.startsWith("frembed"));
+  const onFrenchPlayer =
+    isFrenchTab && (activeSource.id.startsWith("vidzy_") || isHeiwa(activeSource) || activeSource.id.startsWith("frembed"));
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   const englishGroup = groups.find((g) => g.key === "en" || g.key === "vo");
   const contentKey = `${kind}-${mediaId}-${season ?? ""}-${episode ?? ""}`;
@@ -572,13 +590,13 @@ export default function StreamPlayer({
                 role="radio"
                 aria-checked={isActive}
                 // While the server checks availability: servers can't be switched.
-                disabled={waitingForCheck || (isFrembed(provider) && availability.frembedPending)}
-                aria-disabled={waitingForCheck || (isFrembed(provider) && availability.frembedPending)}
+                disabled={waitingForCheck || pendingServer(provider)}
+                aria-disabled={waitingForCheck || pendingServer(provider)}
                 onClick={() => selectSource(provider.id)}
                 className={cn(
                   "relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-3 transition-all duration-500 sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-5",
                   isActive ? "border-inverse bg-inverse" : "border-line bg-elevated/40 hover:border-line-stronger",
-                  (waitingForCheck || (isFrembed(provider) && availability.frembedPending)) &&
+                  (waitingForCheck || pendingServer(provider)) &&
                     "cursor-not-allowed opacity-50 grayscale hover:border-line",
                 )}
               >

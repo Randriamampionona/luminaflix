@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/player/availability?kind=movie|anime|drama|tv&id=<tmdb>&imdb=<tt…>&s=<season>&e=<episode>
- * → { available, provider, langs, lang, version, vidzy, frembed, frembedImdb }
- * Combined answer (answers as soon as VIDZY confirms). The player itself now
- * asks …/vidzy and …/frembed separately; this one stays for older tabs.
+ * → { available, provider, langs, lang, version, vidzy, heiwa, frembed, frembedImdb }
+ * Combined answer (VIDZY → HeiwaStream → Frembed). The player itself asks
+ * …/vidzy, …/heiwa and …/frembed separately; this one stays for older tabs.
  */
 export async function GET(request: Request) {
   const p = readAvailabilityParams(request);
