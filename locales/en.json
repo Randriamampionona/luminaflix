@@ -1680,7 +1680,8 @@
       "genres": "Genres",
       "cast": "Cast",
       "server": "Server: community",
-      "reportHint": "An ad may open in the player: close it and come back."
+      "reportHint": "An ad may open in the player: close it and come back.",
+      "views": "{count, plural, =0 {No views} one {{formatted} view} other {{formatted} views}}"
     },
     "searchTitle": "Community",
     "searchMore": "See all in the community",

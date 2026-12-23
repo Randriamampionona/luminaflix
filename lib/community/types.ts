@@ -62,6 +62,8 @@ export interface CommunityVideo {
   adult: boolean;
   uploaderId: string;
   uploaderName: string;
+  /** Views (Play clicked + 30 s watched, one per viewer per 24 h). Missing on older uploads = 0. */
+  views?: number;
   createdAt: string;
   reviewedAt: string | null;
 }

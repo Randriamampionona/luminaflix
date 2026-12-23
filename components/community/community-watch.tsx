@@ -136,7 +136,15 @@ export default async function CommunityWatch({ id, route }: { id: string; route:
         )}
 
         <div className="space-y-3">
-          <CommunityPlayer embedUrl={video.doodEmbedUrl} title={title} adult={video.adult} />
+          <CommunityPlayer
+            key={video.id}
+            videoId={video.id}
+            embedUrl={video.doodEmbedUrl}
+            title={title}
+            adult={video.adult}
+            views={Number(video.views) || 0}
+            countViews={video.status === "approved"}
+          />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] text-fg-subtle">
               {t("server")} · {t("reportHint")}

@@ -1680,7 +1680,8 @@
       "genres": "Genres",
       "cast": "Acteurs",
       "server": "Serveur : communauté",
-      "reportHint": "Une publicité peut s'ouvrir dans le lecteur : fermez-la et revenez."
+      "reportHint": "Une publicité peut s'ouvrir dans le lecteur : fermez-la et revenez.",
+      "views": "{count, plural, =0 {Aucune vue} one {{formatted} vue} other {{formatted} vues}}"
     },
     "searchTitle": "Communauté",
     "searchMore": "Tout voir dans la communauté",

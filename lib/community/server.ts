@@ -1,5 +1,6 @@
 import "server-only";
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
+import admin from "firebase-admin";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { getDb, logFirebaseError } from "@/lib/firebase-admin";
 import type { CommunityCategory, CommunityStatus, CommunityVideo } from "./types";
@@ -10,12 +11,17 @@ import type { CommunityCategory, CommunityStatus, CommunityVideo } from "./types
  *
  *   COMMUNITY_VIDEOS/{com_id}   the upload (see CommunityVideo)
  *   COMMUNITY_POSTERS/{com_id}  uploaded poster, small WebP as base64 (served by /api/community/poster/[id])
+ *   COMMUNITY_VIEWS_SEEN/{hash} last counted view of a viewer on a video ({ videoId, at, expireAt }),
+ *                               the video's counter being COMMUNITY_VIDEOS/{com_id}.views
  *
  * Queries use a single equality filter (no composite index needed); sorting
  * is done here.
  */
 const VIDEOS = "COMMUNITY_VIDEOS";
 const POSTERS = "COMMUNITY_POSTERS";
+const VIEWS_SEEN = "COMMUNITY_VIEWS_SEEN";
+/** A viewer adds at most one view per video per 24 h. */
+const VIEW_REPEAT_MS = 24 * 3600_000;
 const COMMUNITY_TAG = "community";
 
 const byNewest = (a: CommunityVideo, b: CommunityVideo) => b.createdAt.localeCompare(a.createdAt);
@@ -151,4 +157,29 @@ export async function updateCommunityVideo(
 ) {
   await getDb().collection(VIDEOS).doc(id).update(patch);
   revalidateTag(COMMUNITY_TAG, { expire: 0 });
+}
+
+/**
+ * Adds one view to an approved upload, unless this viewer (user id, else
+ * visitor cookie) already counted one on it in the last 24 h. The caller has
+ * checked the 30 s of watching (lib/community/views.ts). Returns the counter,
+ * or null when the video doesn't exist / isn't approved.
+ */
+export async function recordCommunityView(videoId: string, viewerKey: string) {
+  const db = getDb();
+  const videoRef = db.collection(VIDEOS).doc(videoId);
+  const seenRef = db
+    .collection(VIEWS_SEEN)
+    .doc(createHash("sha256").update(`${videoId}|${viewerKey}`).digest("hex").slice(0, 32));
+  return db.runTransaction(async (tx) => {
+    const [video, seen] = await Promise.all([tx.get(videoRef), tx.get(seenRef)]);
+    if (!video.exists || video.data()?.status !== "approved") return null;
+    const views = Number(video.data()?.views) || 0;
+    const now = Date.now();
+    if (now - (Number(seen.data()?.at) || 0) < VIEW_REPEAT_MS) return { counted: false, views };
+    // expireAt: lets a Firestore TTL policy delete old entries (optional).
+    tx.set(seenRef, { videoId, at: now, expireAt: admin.firestore.Timestamp.fromMillis(now + VIEW_REPEAT_MS) });
+    tx.update(videoRef, { views: admin.firestore.FieldValue.increment(1) });
+    return { counted: true, views: views + 1 };
+  });
 }

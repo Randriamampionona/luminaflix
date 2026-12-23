@@ -18,3 +18,17 @@ export function formatDuration(seconds: number) {
   if (s >= 60) return `${Math.round(s / 60)} min`;
   return `${s} s`;
 }
+
+/**
+ * YouTube-style view count: 987 · 1.2K · 12K · 1.2M · 1B (EN) / 987 · 1,2 k · 12 k · 1,2 M · 1 Md (FR).
+ * One decimal under 10 of a unit, none above; truncated like YouTube (1,999 → 1.9K, never 2K).
+ */
+export function formatViews(count: number, locale: string) {
+  const n = Math.max(0, Math.floor(count || 0));
+  if (n < 1000) return n.toLocaleString(locale);
+  const unit = n >= 1e9 ? 1e9 : n >= 1e6 ? 1e6 : 1e3;
+  const digits = n / unit < 10 ? 1 : 0;
+  const step = unit / 10 ** digits;
+  const truncated = Math.floor(n / step) * step;
+  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: digits }).format(truncated);
+}
