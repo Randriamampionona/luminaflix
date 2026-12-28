@@ -77,7 +77,9 @@
     "communityReview": "Modération communauté",
     "feeds": "Actus",
     "referral": "Sans pub",
-    "adsControl": "Contrôle des pubs"
+    "adsControl": "Contrôle des pubs",
+    "shorts": "Shorts",
+    "discover": "Découvrir"
   },
   "auth": {
     "signIn": "Connexion",
@@ -184,7 +186,8 @@
     "sections": {
       "navigation": "Navigation",
       "support": "Assistance",
-      "premium": "Premium"
+      "premium": "Premium",
+      "discover": "Découvrir"
     },
     "links": {
       "home": "Accueil",
@@ -200,7 +203,12 @@
       "plus": "Lumina Plus",
       "plans": "Comparer les offres",
       "devices": "Où regarder",
-      "tutorial": "Tutoriels"
+      "tutorial": "Tutoriels",
+      "discover": "Toutes les sélections",
+      "tonight": "Que regarder ce soir ?",
+      "news": "Nouveautés de la semaine",
+      "bestMovies": "Meilleurs films",
+      "shorts": "Lumina Shorts"
     },
     "social": {
       "facebook": "Facebook",
@@ -543,7 +551,8 @@
     "language": "Langue de la bande-annonce",
     "fallbackNotice": "Aucune bande-annonce en {requested} n'est disponible — version {available} affichée.",
     "openYoutube": "Regarder sur YouTube",
-    "playerTitle": "Bande-annonce : {title}"
+    "playerTitle": "Bande-annonce : {title}",
+    "similar": "Titres similaires à {title}"
   },
   "notFound": {
     "title": "404",
@@ -1433,7 +1442,8 @@
       "Rumored": "Annoncé",
       "Pilot": "Pilote"
     },
-    "fullDetails": "Fiche complète"
+    "fullDetails": "Fiche complète",
+    "allSimilar": "Tous les titres similaires à {title}"
   },
   "community": {
     "badge": "Communauté",
@@ -1732,6 +1742,22 @@
       "referral": {
         "title": "Regardez sans pub, gratuitement",
         "description": "Invitez des amis et ouvrez vos cadeaux du jour et de la semaine pour couper toutes les pubs, sans jamais payer."
+      },
+      "shorts": {
+        "title": "Lumina Shorts",
+        "description": "Extraits, teasers et coulisses en plein écran, à faire défiler comme sur TikTok — avec « Regarder » en un tap."
+      },
+      "roulette": {
+        "title": "La roulette",
+        "description": "Vous ne savez pas quoi regarder ? Le dé choisit pour vous un titre bien noté, disponible en VF ou VOSTFR."
+      },
+      "miniPlayer": {
+        "title": "Le mini-lecteur",
+        "description": "Lancez une vidéo puis continuez à naviguer : elle reste dans une petite fenêtre que vous pouvez déplacer."
+      },
+      "discover": {
+        "title": "Découvrir",
+        "description": "Les meilleurs films par genre et par année, les titres similaires, les acteurs, les nouveautés…"
       }
     }
   },
@@ -2190,5 +2216,375 @@
       "UNKNOWN": "Enregistrement impossible. Réessayez."
     },
     "legacyMonetag": "Monetag Multi-Tag (ancien)"
+  },
+  "miniPlayer": {
+    "expand": "Agrandir",
+    "close": "Fermer le mini-lecteur",
+    "hint": "Votre vidéo continue ici — glissez-la où vous voulez"
+  },
+  "roulette": {
+    "cta": "Je ne sais pas quoi regarder — choisis pour moi",
+    "eyebrow": "Roulette",
+    "bannerBody": "Un film ou une série au hasard, bien noté et disponible en VF ou VOSTFR.",
+    "title": "Je ne sais pas quoi regarder",
+    "subtitle": "Choisissez un type et un genre (ou pas), on s'occupe du reste.",
+    "close": "Fermer",
+    "kinds": {
+      "any": "Tout",
+      "movie": "Films",
+      "tv": "Séries",
+      "anime": "Anime",
+      "kdrama": "K-Drama"
+    },
+    "allGenres": "Tous les genres",
+    "ready": "Prêt ?",
+    "spin": "Choisis pour moi",
+    "spinning": "Ça tourne…",
+    "again": "Relancer",
+    "searching": "On cherche un titre disponible en français…",
+    "empty": "Rien trouvé avec ces filtres pour le moment. Essayez un autre genre !",
+    "error": "Oups, la roulette s'est bloquée. Réessayez.",
+    "yourPick": "Ce soir, vous regardez",
+    "watch": "Regarder",
+    "info": "Infos",
+    "minutes": "{count} min",
+    "seasons": "{count, plural, one {# saison} other {# saisons}}",
+    "note": "Chaque titre proposé est vérifié : il est disponible en VF ou VOSTFR sur LuminaFlix."
+  },
+  "shorts": {
+    "title": "Lumina Shorts",
+    "metaTitle": "Lumina Shorts — extraits et bandes-annonces à faire défiler",
+    "metaDescription": "Des extraits, teasers et coulisses de films, séries, animes et K-dramas en plein écran. Un titre vous plaît ? Regardez-le en VF ou VOSTFR sur LuminaFlix.",
+    "loading": "On prépare vos shorts…",
+    "emptyTitle": "Plus rien à montrer pour l'instant",
+    "emptyBody": "Revenez un peu plus tard : de nouveaux extraits arrivent tous les jours.",
+    "close": "Quitter Lumina Shorts",
+    "previous": "Short précédent",
+    "next": "Short suivant",
+    "swipeHint": "Glissez vers le haut pour la suite",
+    "tapForSound": "Touchez pour activer le son",
+    "like": "J'aime",
+    "liked": "Aimé",
+    "soundOn": "Son",
+    "soundOff": "Muet",
+    "share": "Partager",
+    "otherVideo": "Autre vidéo",
+    "info": "Infos",
+    "watchNow": "Regarder",
+    "shareText": "Regarde cet extrait de {title} sur LuminaFlix",
+    "linkCopied": "Lien copié !",
+    "playerError": "Le lecteur vidéo n'a pas pu se charger. Vérifiez votre connexion.",
+    "kinds": {
+      "movie": "Film",
+      "tv": "Série",
+      "anime": "Anime",
+      "kdrama": "K-Drama"
+    },
+    "types": {
+      "clip": "Extrait",
+      "teaser": "Teaser",
+      "trailer": "Bande-annonce",
+      "featurette": "Featurette",
+      "bts": "Coulisses",
+      "bloopers": "Bêtisier"
+    },
+    "search": {
+      "open": "Rechercher un short",
+      "title": "Rechercher",
+      "close": "Fermer la recherche",
+      "placeholder": "Un film, une série, un anime…",
+      "clear": "Effacer",
+      "searching": "Recherche…",
+      "noResults": "Aucun résultat",
+      "hint": "Cherchez un titre : ses extraits se lancent tout de suite.",
+      "unavailable": "Pas encore disponible en VF ou VOSTFR",
+      "error": "La recherche a échoué. Réessayez."
+    },
+    "announce": {
+      "badge": "Nouveau",
+      "title": "Hey, grosse nouveauté ! Voici Lumina Shorts",
+      "body": "Des extraits, teasers et coulisses en plein écran, à faire défiler comme sur TikTok. Un titre vous plaît ? Un tap sur « Regarder » et c'est parti — tout est disponible en VF ou VOSTFR.",
+      "point1": "Glissez pour le suivant",
+      "point2": "Un tap pour le son",
+      "point3": "« Regarder » en un tap",
+      "cta": "Découvrir Lumina Shorts",
+      "later": "Plus tard"
+    }
+  },
+  "seoPages": {
+    "crumbHome": "Accueil",
+    "crumbDiscover": "Découvrir",
+    "posterAlt": "Affiche de {title}",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "watch": "Regarder",
+    "trailerInfo": "Bande-annonce & infos",
+    "watchTitle": "Regarder {title}",
+    "faqTitle": "Questions fréquentes",
+    "related": "À voir aussi",
+    "byGenre": "Les meilleurs par genre",
+    "links": {
+      "tonight": "Que regarder ce soir ?",
+      "bestYear": "Meilleurs films de {year}",
+      "shorts": "Lumina Shorts",
+      "discover": "Toutes les sélections"
+    },
+    "best": {
+      "eyebrow": "Classement",
+      "title": "Les meilleurs {label} {period}",
+      "metaTitle": "Top {count} des meilleurs {label} {period}",
+      "metaDescription": "Classement des {count} meilleurs {label} {period} selon les spectateurs : {names}… Bandes-annonces, synopsis et streaming en VF ou VOSTFR sur LuminaFlix.",
+      "intro": "Voici les {count} meilleurs {label} {period}, classés selon les notes de milliers de spectateurs (TMDB). En tête : {first} ({firstRating}/10), suivi de {second} et {third}. Chaque titre a sa bande-annonce et son synopsis, et se regarde sur LuminaFlix en VF ou VOSTFR quand une version française est disponible.",
+      "period": {
+        "all": "de tous les temps",
+        "year": "de {year}"
+      },
+      "kinds": {
+        "films": {
+          "plural": "films",
+          "singular": "film"
+        },
+        "series": {
+          "plural": "séries",
+          "singular": "série"
+        },
+        "anime": {
+          "plural": "animes",
+          "singular": "anime"
+        },
+        "k-dramas": {
+          "plural": "K-dramas",
+          "singular": "K-drama"
+        }
+      },
+      "films": {
+        "action": {
+          "plural": "films d'action",
+          "singular": "film d'action"
+        },
+        "aventure": {
+          "plural": "films d'aventure",
+          "singular": "film d'aventure"
+        },
+        "animation": {
+          "plural": "films d'animation",
+          "singular": "film d'animation"
+        },
+        "comedie": {
+          "plural": "comédies",
+          "singular": "comédie"
+        },
+        "crime": {
+          "plural": "films policiers",
+          "singular": "film policier"
+        },
+        "documentaire": {
+          "plural": "documentaires",
+          "singular": "documentaire"
+        },
+        "drame": {
+          "plural": "drames",
+          "singular": "drame"
+        },
+        "famille": {
+          "plural": "films familiaux",
+          "singular": "film familial"
+        },
+        "fantastique": {
+          "plural": "films fantastiques",
+          "singular": "film fantastique"
+        },
+        "histoire": {
+          "plural": "films historiques",
+          "singular": "film historique"
+        },
+        "horreur": {
+          "plural": "films d'horreur",
+          "singular": "film d'horreur"
+        },
+        "musique": {
+          "plural": "films musicaux",
+          "singular": "film musical"
+        },
+        "mystere": {
+          "plural": "films à mystère",
+          "singular": "film à mystère"
+        },
+        "romance": {
+          "plural": "films romantiques",
+          "singular": "film romantique"
+        },
+        "science-fiction": {
+          "plural": "films de science-fiction",
+          "singular": "film de science-fiction"
+        },
+        "thriller": {
+          "plural": "thrillers",
+          "singular": "thriller"
+        },
+        "guerre": {
+          "plural": "films de guerre",
+          "singular": "film de guerre"
+        },
+        "western": {
+          "plural": "westerns",
+          "singular": "western"
+        }
+      },
+      "series": {
+        "action": {
+          "plural": "séries d'action",
+          "singular": "série d'action"
+        },
+        "aventure": {
+          "plural": "séries d'aventure",
+          "singular": "série d'aventure"
+        },
+        "animation": {
+          "plural": "séries animées",
+          "singular": "série animée"
+        },
+        "comedie": {
+          "plural": "séries comiques",
+          "singular": "série comique"
+        },
+        "crime": {
+          "plural": "séries policières",
+          "singular": "série policière"
+        },
+        "documentaire": {
+          "plural": "séries documentaires",
+          "singular": "série documentaire"
+        },
+        "drame": {
+          "plural": "séries dramatiques",
+          "singular": "série dramatique"
+        },
+        "famille": {
+          "plural": "séries familiales",
+          "singular": "série familiale"
+        },
+        "fantastique": {
+          "plural": "séries fantastiques",
+          "singular": "série fantastique"
+        },
+        "mystere": {
+          "plural": "séries à mystère",
+          "singular": "série à mystère"
+        },
+        "science-fiction": {
+          "plural": "séries de science-fiction",
+          "singular": "série de science-fiction"
+        },
+        "guerre": {
+          "plural": "séries de guerre",
+          "singular": "série de guerre"
+        },
+        "western": {
+          "plural": "séries western",
+          "singular": "série western"
+        }
+      },
+      "linkYear": "En {year}",
+      "moreYears": "Les autres années",
+      "moreGenres": "Les autres genres",
+      "moreKinds": "Autres classements",
+      "faq": {
+        "bestQ": "Quel est le meilleur {singular} {period} ?",
+        "bestA": "{title} ({year}) est le mieux noté de ce classement, avec {rating}/10 sur {votes} votes de spectateurs.",
+        "whereQ": "Où regarder ces {label} en streaming ?",
+        "whereA": "Sur LuminaFlix : ouvrez un titre pour voir sa bande-annonce, puis lancez la lecture. La disponibilité en VF et en VOSTFR est vérifiée automatiquement avant chaque lecture.",
+        "howQ": "Comment est établi ce classement ?",
+        "howA": "Les titres sont classés par note moyenne des spectateurs (TMDB), avec un minimum de {min} votes pour écarter les notes peu représentatives. La liste est mise à jour chaque jour."
+      }
+    },
+    "similar": {
+      "eyebrow": "Si vous avez aimé",
+      "youLiked": "Vous avez aimé",
+      "more": "D'autres idées",
+      "faqWhereQ": "Où regarder {title} en streaming ?",
+      "faqWhereA": "{title} et tous les titres de cette page se regardent sur LuminaFlix, avec bande-annonce, synopsis et lecture en VF ou VOSTFR quand elle est disponible.",
+      "movies": {
+        "title": "Films similaires à {title}",
+        "metaTitle": "Films similaires à {title} : que regarder ensuite ?",
+        "metaDescription": "Vous avez aimé {title} ? Voici les films qui lui ressemblent : {names}… À regarder en streaming sur LuminaFlix.",
+        "intro": "Vous avez aimé {title} ? Voici {count} films qui lui ressemblent par l'ambiance, le genre ({genres}) ou les thèmes, à commencer par {first} et {second}. Bande-annonce, synopsis et lecture en VF ou VOSTFR pour chacun.",
+        "listTitle": "Les films à voir si vous avez aimé {title}",
+        "faqQ": "Quels films ressemblent à {title} ?",
+        "faqA": "Si vous avez aimé {title}, essayez {names}. Ces films partagent son genre et son atmosphère, d'après les spectateurs.",
+        "short": "Comme {title}"
+      },
+      "series": {
+        "title": "Séries similaires à {title}",
+        "metaTitle": "Séries similaires à {title} : que regarder ensuite ?",
+        "metaDescription": "Vous avez aimé {title} ? Voici les séries qui lui ressemblent : {names}… À regarder en streaming sur LuminaFlix.",
+        "intro": "Vous avez aimé {title} ? Voici {count} séries qui lui ressemblent par l'ambiance, le genre ({genres}) ou les thèmes, à commencer par {first} et {second}. Bande-annonce, épisodes et lecture en VF ou VOSTFR pour chacune.",
+        "listTitle": "Les séries à voir si vous avez aimé {title}",
+        "faqQ": "Quelles séries ressemblent à {title} ?",
+        "faqA": "Si vous avez aimé {title}, essayez {names}. Ces séries partagent son genre et son atmosphère, d'après les spectateurs.",
+        "short": "Comme {title}"
+      }
+    },
+    "actor": {
+      "eyebrow": "Filmographie",
+      "title": "Films et séries avec {name}",
+      "metaTitle": "{name} : ses films et séries en streaming",
+      "metaDescription": "Tous les films et séries avec {name} : {names}… Bandes-annonces et streaming en VF ou VOSTFR sur LuminaFlix.",
+      "intro": "Retrouvez {count} films et séries avec {name}, des plus populaires aux plus confidentiels — dont {best}. Chaque titre a sa bande-annonce et se regarde sur LuminaFlix.",
+      "born": "Né(e) le {date}",
+      "bio": "Biographie",
+      "filmography": "Les films et séries de {name}",
+      "faqQ": "Dans quels films et séries joue {name} ?",
+      "faqA": "{name} joue notamment dans {names}. La liste complète est sur cette page.",
+      "faqBestQ": "Quel est le meilleur film ou la meilleure série avec {name} ?",
+      "faqBestA": "D'après les spectateurs, {title} ({rating}/10) est l'un des titres les mieux notés avec {name}."
+    },
+    "news": {
+      "eyebrow": "En ce moment",
+      "title": "Les nouveaux films et séries du moment",
+      "metaTitle": "Nouveaux films et séries de la semaine en streaming",
+      "metaDescription": "Les films sortis ces dernières semaines et les séries avec de nouveaux épisodes, à regarder en streaming en VF ou VOSTFR sur LuminaFlix.",
+      "intro": "Les films sortis ces dernières semaines et les séries qui ont de nouveaux épisodes, triés par popularité — dont {movie} et {series}. Mis à jour plusieurs fois par jour.",
+      "movies": "Nouveaux films",
+      "series": "Séries avec de nouveaux épisodes"
+    },
+    "tonight": {
+      "eyebrow": "Ce soir",
+      "title": "Que regarder ce soir ?",
+      "metaTitle": "Que regarder ce soir ? Films et séries du moment",
+      "metaDescription": "Pas d'idée pour ce soir ? Les films et séries tendance du jour, une roulette qui choisit pour vous et des extraits à faire défiler sur LuminaFlix.",
+      "intro": "Pas d'idée pour ce soir ? Voici ce que tout le monde regarde aujourd'hui (à commencer par {movie}). Encore indécis ? Lancez la roulette, ou faites défiler les extraits de Lumina Shorts.",
+      "shortsTitle": "Faites défiler Lumina Shorts",
+      "shortsBody": "Des extraits en plein écran : un tap sur « Regarder » quand un titre vous plaît.",
+      "movies": "Les films tendance aujourd'hui",
+      "series": "Les séries tendance aujourd'hui",
+      "faqQ": "Quel film ou quelle série regarder ce soir ?",
+      "faqA": "Aujourd'hui, {movie} et {series} sont parmi les titres les plus regardés. Pour une idée au hasard, la roulette choisit un titre bien noté disponible en VF ou VOSTFR.",
+      "faqRouletteQ": "Comment fonctionne la roulette ?",
+      "faqRouletteA": "Choisissez un type (film, série, anime, K-drama) et un genre si vous voulez, puis lancez : elle tire au hasard un titre bien noté et vérifie qu'il est disponible en français avant de vous le proposer."
+    },
+    "discover": {
+      "eyebrow": "Découvrir",
+      "title": "Toutes nos sélections",
+      "metaTitle": "Découvrir : meilleurs films, séries, animes et K-dramas",
+      "metaDescription": "Les meilleurs films et séries par genre et par année, les titres similaires à vos favoris, les filmographies des acteurs, les nouveautés et nos idées pour ce soir.",
+      "intro": "Classements par genre et par année, titres similaires à vos favoris, filmographies des acteurs, nouveautés du moment : tout pour trouver votre prochain film ou votre prochaine série.",
+      "tonight": "Que regarder ce soir ?",
+      "tonightBody": "Les tendances du jour et la roulette",
+      "news": "Nouveautés",
+      "newsBody": "Les dernières sorties et nouveaux épisodes",
+      "shorts": "Lumina Shorts",
+      "shortsBody": "Des extraits à faire défiler",
+      "bestYear": "Meilleurs films de {year}",
+      "bestYearBody": "Le classement de l'année",
+      "bestTitle": "Les classements",
+      "byKind": "Par type",
+      "movieGenres": "Films par genre",
+      "seriesGenres": "Séries par genre",
+      "byYear": "Par année",
+      "similarTitle": "Si vous avez aimé…",
+      "similarMovies": "Films similaires à",
+      "similarSeries": "Séries similaires à",
+      "actorsTitle": "Acteurs populaires"
+    }
   }
 }

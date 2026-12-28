@@ -3,7 +3,10 @@
 import { Eye, ShieldAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useDockedPlayer } from "@/hooks/use-docked-player";
 import { formatViews } from "@/lib/community/format";
+import { getDockIframe } from "@/lib/mini-player";
+import { cn } from "@/lib/utils";
 
 const AGE_KEY = "lf_community_adult_ok";
 const noop = () => () => {};
@@ -35,10 +38,15 @@ const postViews = (body: Record<string, string>): Promise<ViewsAnswer> =>
  * loses focus to the iframe). The 30 s only run while the tab is visible; the
  * server refuses a count that comes earlier (app/api/community/views).
  */
-function useViewCounter(
-  iframe: React.RefObject<HTMLIFrameElement | null>,
-  { videoId, enabled, onCounted }: { videoId: string; enabled: boolean; onCounted: (views: number) => void },
-) {
+function useViewCounter({
+  videoId,
+  enabled,
+  onCounted,
+}: {
+  videoId: string;
+  enabled: boolean;
+  onCounted: (views: number) => void;
+}) {
   const counted = useRef(onCounted);
   useEffect(() => {
     counted.current = onCounted;
@@ -65,7 +73,11 @@ function useViewCounter(
         last = performance.now();
       });
     };
-    const playClicked = () => document.activeElement === iframe.current && iframe.current !== null;
+    // The iframe lives in the mini-player dock (lib/mini-player.ts).
+    const playClicked = () => {
+      const iframe = getDockIframe();
+      return iframe !== null && document.activeElement === iframe;
+    };
     const onBlur = () => window.setTimeout(() => playClicked() && begin(), 0);
     const tick = () => {
       if (phase === "idle" && playClicked()) begin();
@@ -96,7 +108,7 @@ function useViewCounter(
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(timer);
     };
-  }, [enabled, videoId, iframe]);
+  }, [enabled, videoId]);
 }
 
 /**
@@ -125,14 +137,30 @@ export default function CommunityPlayer({
   const locale = useLocale();
   const [clicked, setClicked] = useState(false);
   const [views, setViews] = useState(initialViews);
-  const iframe = useRef<HTMLIFrameElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   // Already confirmed earlier in this visit (read after hydration; the server renders the question).
   const remembered = useSyncExternalStore(noop, readConfirmed, () => false);
   const confirmed = !adult || clicked || remembered;
-  useViewCounter(iframe, { videoId, enabled: confirmed && countViews, onCounted: setViews });
+  useViewCounter({ videoId, enabled: confirmed && countViews, onCounted: setViews });
+  // The video plays in the persistent dock over this box; it floats in the
+  // mini-player when the visitor browses away after starting it.
+  const docked = useDockedPlayer({
+    active: confirmed,
+    anchorRef: box,
+    src: embedUrl,
+    title,
+    engaged: false,
+    meta: { kind: "community", mediaId: videoId },
+  });
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-line-strong bg-black shadow-[0_30px_80px_-30px_rgba(6,182,212,0.45)]">
+    <div
+      ref={box}
+      className={cn(
+        "relative overflow-hidden rounded-3xl border border-line-strong bg-black shadow-[0_30px_80px_-30px_rgba(6,182,212,0.45)]",
+        docked && "z-2 bg-transparent pointer-events-none [&>*]:pointer-events-auto",
+      )}
+    >
       <span
         className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg ring-1 ring-white/15 backdrop-blur-sm sm:top-4 sm:left-4 sm:text-xs"
         aria-label={t("views", { count: views, formatted: formatViews(views, locale) })}
@@ -141,15 +169,8 @@ export default function CommunityPlayer({
         <span suppressHydrationWarning>{t("views", { count: views, formatted: formatViews(views, locale) })}</span>
       </span>
       {confirmed ? (
-        <iframe
-          ref={iframe}
-          src={embedUrl}
-          title={title}
-          allowFullScreen
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-          referrerPolicy="origin"
-          className="block aspect-video w-full"
-        />
+        // Drawn by the dock right under this box.
+        <div aria-label={title} className="block aspect-video w-full pointer-events-none!" />
       ) : (
         <div
           data-no-smartlink

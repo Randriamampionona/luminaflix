@@ -2,6 +2,7 @@ import { Clapperboard, Play, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { actorHref, similarHref } from "@/lib/seo-pages";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getSameGenre, getTitleDetails, type DetailsType, type TitleDetails } from "@/action/get-title-details.action";
@@ -251,7 +252,9 @@ export default async function DetailsPage({ params }: { params: Params }) {
             <ul className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2 scrollbar-hide sm:grid sm:grid-cols-[repeat(auto-fill,minmax(110px,1fr))] sm:overflow-visible">
               {cast.map((p) => (
                 <li key={`${p.id}-${p.character}`} className="w-24 shrink-0 text-center sm:w-auto">
-                  <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border border-line-strong bg-elevated">
+                  {/* Actor page: all their movies & series (app/acteur) */}
+                  <Link href={actorHref(p.id, p.name)} className="group block">
+                  <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border border-line-strong bg-elevated transition-colors group-hover:border-cyan-500/60">
                     {p.profile_path ? (
                       <Image
                         src={`https://image.tmdb.org/t/p/w185${p.profile_path}`}
@@ -266,8 +269,9 @@ export default async function DetailsPage({ params }: { params: Params }) {
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 truncate text-xs font-bold text-foreground">{p.name}</p>
+                  <p className="mt-2 truncate text-xs font-bold text-foreground group-hover:text-brand">{p.name}</p>
                   {p.character && <p className="truncate text-[11px] text-fg-subtle">{p.character}</p>}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -292,6 +296,16 @@ export default async function DetailsPage({ params }: { params: Params }) {
 
       {/* Suggestions */}
       {alsoLike.length > 0 && <MovieRow title={t("alsoLike")} movies={alsoLike} />}
+      {alsoLike.length > 0 && (
+        <Container className="-mt-4 mb-6">
+          <Link
+            href={similarHref(type === "movie" ? "movie" : "tv", data.id, title)}
+            className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest text-brand uppercase hover:underline"
+          >
+            {t("allSimilar", { title })} →
+          </Link>
+        </Container>
+      )}
       {sameGenre.length > 0 && (
         <MovieRow title={t("sameGenre")} movies={sameGenre} type={type === "movie" ? "movie" : undefined} />
       )}

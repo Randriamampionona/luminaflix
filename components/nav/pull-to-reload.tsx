@@ -2,6 +2,7 @@
 
 import { ChevronDown, RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ type Phase = "idle" | "pulling" | "loading" | "returning";
  */
 export default function PullToReload() {
   const t = useTranslations("pullToReload");
+  const pathname = usePathname();
   const [pull, setPull] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [hint, setHint] = useState(false);
@@ -99,6 +101,9 @@ export default function PullToReload() {
   const animating = phase === "returning" || phase === "loading";
   const progress = Math.min(1, pull / THRESHOLD);
   const showBadge = (phase === "pulling" && pull > 12) || phase === "loading";
+
+  // Lumina Shorts has its own top bar (and swiping down there means "previous short").
+  if (pathname.startsWith("/shorts")) return null;
 
   return (
     <div

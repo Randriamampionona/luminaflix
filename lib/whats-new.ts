@@ -17,12 +17,16 @@ export interface Feature {
   since: string;
   /** No longer "new" after this date, even if never opened (optional). */
   newUntil?: string;
-  icon: "community" | "upload" | "news" | "gift";
+  icon: "community" | "upload" | "news" | "gift" | "shorts" | "dice" | "discover" | "pip";
   /** Menu entry (lib/navigation.ts key) that gets the NEW badge. */
   navKey?: string;
 }
 
 export const FEATURES: Feature[] = [
+  { id: "shorts", href: "/shorts", since: "2026-12-28", newUntil: "2027-03-31", icon: "shorts", navKey: "shorts" },
+  { id: "roulette", href: "/que-regarder-ce-soir", since: "2026-12-28", newUntil: "2027-02-28", icon: "dice" },
+  { id: "miniPlayer", href: "/new-popular", since: "2026-12-28", newUntil: "2027-02-28", icon: "pip" },
+  { id: "discover", href: "/decouvrir", since: "2026-12-28", newUntil: "2027-02-28", icon: "discover", navKey: "discover" },
   { id: "referral", href: "/referral", since: "2026-12-01", newUntil: "2027-02-28", icon: "gift", navKey: "referral" },
   { id: "feeds", href: "/feeds", since: "2026-11-27", newUntil: "2027-01-31", icon: "news", navKey: "feeds" },
   {

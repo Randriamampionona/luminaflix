@@ -17,7 +17,7 @@ export default async function Footer() {
     <footer className="mt-auto border-t border-line bg-surface pb-12 pt-20 sm:pt-24">
       {/* UI STANDARD: footer shares the page container (was max-w-450 px-16). */}
       <Container>
-        <div className="mb-16 grid grid-cols-2 gap-12 md:grid-cols-4 lg:grid-cols-5">
+        <div className="mb-16 grid grid-cols-2 gap-12 md:grid-cols-4 lg:grid-cols-6">
           <div className="col-span-2 space-y-6">
             <Logo size="sm" />
             <p className="max-w-sm text-sm font-medium leading-relaxed text-fg-subtle">{t("tagline")}</p>

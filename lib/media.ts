@@ -43,6 +43,16 @@ export function getDetailsHref(id: number | string, kind: MediaKind) {
   return `/details/${kind === "movie" ? "movie" : "tv"}/${id}`;
 }
 
+/** Direct play page of a title (series start at S1 E1). */
+export function getPlayHref(kind: MediaKind, id: number | string) {
+  return kind === "movie" ? `/movies/${id}` : `${BASE_ROUTE[kind]}/play/${id}?s=1&e=1`;
+}
+
+/** Indexable info page of a title: trailer page for movies, series page for series. */
+export function getInfoHref(kind: MediaKind, id: number | string) {
+  return kind === "movie" ? `/trailer/${id}?type=movie` : `${BASE_ROUTE[kind]}/${id}`;
+}
+
 export function getTrailerHref(id: number | string, kind: MediaKind, title?: string) {
   // Trailer language defaults to the UI locale (see app/trailer/[id]).
   const params = new URLSearchParams({ type: kind });

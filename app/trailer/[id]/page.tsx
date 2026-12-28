@@ -15,6 +15,7 @@ import { getWatchHref, tmdbImage, type MediaKind } from "@/lib/media";
 import { type as typo } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import PageAd from "@/components/ads/page-ad";
+import { similarHref } from "@/lib/seo-pages";
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<{ type?: string; fallback?: string; lang?: string }>;
@@ -331,6 +332,16 @@ export default async function TrailerPage({ params, searchParams }: { params: Pa
               {t("openYoutube")}
               <ExternalLink className="h-3 w-3" aria-hidden />
             </a>
+          )}
+
+          {/* "Movies like this" page (app/similaires) */}
+          {details && (
+            <Link
+              href={similarHref(kind === "movie" ? "movie" : "tv", id, title)}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-line-strong py-3 text-[10px] font-black uppercase tracking-widest text-fg-muted transition-colors hover:border-cyan-500/50 hover:text-foreground"
+            >
+              {t("similar", { title })} →
+            </Link>
           )}
         </aside>
       </div>

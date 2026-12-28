@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFrembedAvailability } from "@/hooks/use-frembed-availability";
+import { readResumableDock, useDockedPlayer } from "@/hooks/use-docked-player";
 import { recordActivity } from "@/action/user-stats.action";
 import { markGoodMoment } from "@/lib/good-moments";
 import { recordWatched } from "@/lib/watch-history";
@@ -85,15 +86,31 @@ export default function StreamPlayer({
   const groups = PLAYER_CONFIG[kind];
   const isEpisode = kind !== "movie";
 
+  // Coming back to the page of the video floating in the mini-player (Expand, or
+  // just navigating back): it keeps playing right here, same server, no reload.
+  const [resumed] = useState(() =>
+    readResumableDock(
+      (m) =>
+        m.kind === kind &&
+        m.mediaId === mediaId &&
+        (m.season ?? null) === (season ?? null) &&
+        (m.episode ?? null) === (episode ?? null),
+    ),
+  );
+  /** The mini-player's address, kept until the visitor picks another server / tab. */
+  const [resumedSrc, setResumedSrc] = useState<string | null>(resumed?.src ?? null);
+
   /** Tab picked by the user; null = the first tab (French). */
-  const [groupKey, setGroupKey] = useState<ProviderGroup["key"] | null>(null);
+  const [groupKey, setGroupKey] = useState<ProviderGroup["key"] | null>(
+    (resumed?.meta?.groupKey as ProviderGroup["key"] | undefined) ?? null,
+  );
   // Server health: the server that worked last time for this title comes first,
   // then servers ranked by visitors' reports (lib/server-health-client.ts).
   const remembered = useRememberedServer(kind, mediaId);
   const health = useServerHealth(kind, mediaId);
   /** Server picked by the user; null = automatic (first server, or the French one that has the title). */
-  const [sourceId, setSourceId] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [sourceId, setSourceId] = useState<string | null>((resumed?.meta?.sourceId as string | undefined) ?? null);
+  const [isPlaying, setIsPlaying] = useState(!!resumed);
 
   // Playback started: history ("Because you watched…"), badges, and after
   // 12 minutes of watching a "good moment" to offer the app / an account.
@@ -283,6 +300,8 @@ export default function StreamPlayer({
 
   // VIDZY sometimes files a series season as one "movie" entry: then its own link is used.
   const embedUrl = activeSource.url({ mediaId, imdbId, season, episode });
+  /** What the video layer shows: the resumed mini-player video, else the chosen server. */
+  const playingSrc = resumedSrc ?? embedUrl;
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -299,6 +318,22 @@ export default function StreamPlayer({
   }, [isPlaying, kind, mediaId, activeSource.id]);
 
   const splash = tmdbImage(backdropPath || posterPath);
+
+  // The video itself lives in the persistent dock (components/mini-player/player-dock.tsx),
+  // over this box: it keeps playing in the floating mini-player when the visitor browses away.
+  const docked = useDockedPlayer({
+    active: isPlaying && !showingPreroll,
+    anchorRef: playerBoxRef,
+    src: playingSrc,
+    title: title || activeSource.name,
+    poster: tmdbImage(backdropPath || posterPath),
+    subtitle: isEpisode
+      ? `S${season ?? 1} · E${episode ?? 1}${episodeName ? ` — ${episodeName}` : ""}`
+      : releaseYear || null,
+    engaged: true,
+    meta: { kind, mediaId, season: season ?? null, episode: episode ?? null, groupKey: activeGroup.key, sourceId: activeSource.id },
+    fullscreen: isFullscreen,
+  });
 
   // Custom fullscreen: lock scroll + orientation, Escape exits, always restore.
   useEffect(() => {
@@ -325,6 +360,7 @@ export default function StreamPlayer({
   }, [isFullscreen]);
 
   const selectSource = useCallback((id: string | null) => {
+    setResumedSrc(null);
     setSourceId(id);
     setIsFullscreen(false);
     setIsPlaying(false);
@@ -420,6 +456,8 @@ export default function StreamPlayer({
             className={cn(
               // Always dark: artwork, video and overlay controls.
               "dark overflow-hidden border border-line-strong bg-background text-foreground shadow-2xl ring-1 ring-line transition-all duration-500",
+              // Video in the dock underneath: the box only draws its frame and overlay buttons.
+              docked && "z-2 bg-transparent! pointer-events-none [&>*]:pointer-events-auto",
               isFullscreen
                 ? "fixed inset-0 z-9999 m-0 h-screen w-screen p-0 portrait:top-1/2 portrait:left-1/2 portrait:h-[100vw] portrait:w-[100vh] portrait:origin-center portrait:-translate-x-1/2 portrait:-translate-y-1/2 portrait:rotate-90"
                 : "relative aspect-video max-h-[73vh] w-full rounded-2xl sm:rounded-3xl md:max-h-[77vh]",
@@ -434,14 +472,10 @@ export default function StreamPlayer({
             )}
             {showingPreroll && <PrerollAd key={prerollKey} slot={adSlot} prepared={preparedAd} onDone={endPreroll} />}
             {showingPreroll ? null : isPlaying ? (
-              <iframe
-                key={embedUrl}
-                src={embedUrl}
-                title={t("iframeTitle", { title: title || activeSource.name })}
-                className="h-full w-full border-none"
-                allowFullScreen
-                allow="autoplay; encrypted-media; fullscreen"
-                referrerPolicy="origin"
+              // The iframe is drawn by the dock right under this box (same place, same size).
+              <div
+                aria-label={t("iframeTitle", { title: title || activeSource.name })}
+                className={cn("h-full w-full pointer-events-none!", !docked && "animate-pulse bg-black")}
               />
             ) : (
               <div className="group relative flex h-full w-full items-center justify-center overflow-hidden">

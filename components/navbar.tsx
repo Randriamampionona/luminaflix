@@ -37,6 +37,7 @@ import { useScrolled } from "@/hooks/use-scrolled";
 import { NAV_INLINE_COUNT, NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import NavbarActions from "./navbar-actions";
+import { RouletteNavButton } from "@/components/roulette/roulette-button";
 import NewBadge, { NewDot } from "@/components/whats-new/new-badge";
 import WhatsNewBell from "@/components/whats-new/whats-new-bell";
 import { navFeature, useUnseenFeatures } from "@/lib/whats-new";
@@ -241,6 +242,9 @@ export default function Navbar() {
           {/* What's new: unread count + drawer of recent features */}
           <WhatsNewBell />
           <NavbarActions />
+
+          {/* "I don't know what to watch — pick one for me" */}
+          <RouletteNavButton />
 
           {/* Phones & tablets: search icon → /search (the bar has the full search box from lg up) */}
           <Link

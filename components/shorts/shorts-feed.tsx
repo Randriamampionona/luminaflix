@@ -1,0 +1,741 @@
+"use client";
+
+import { ArrowLeft, ChevronDown, ChevronUp, Clapperboard, Loader2, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import { readFavoriteGenres } from "@/lib/favorite-genres";
+import { closeMiniPlayer } from "@/lib/mini-player";
+import {
+  isLiked,
+  markBadVideo,
+  markShown,
+  markUnplayable,
+  nextCandidates,
+  pickVideo,
+  recordAction,
+  recordLike,
+  recordView,
+  seedProfile,
+  toItem,
+  topGenres,
+} from "@/lib/shorts/engine";
+import { shortHref, type InitialShort, type ResolveResult, type ShortCandidate, type ShortItem } from "@/lib/shorts/types";
+import { loadYouTubeApi, YT_STATE, type YTPlayer } from "@/lib/shorts/youtube";
+import type { MediaKind } from "@/lib/media";
+import ShortCard from "./short-card";
+import ShortsSearch from "./shorts-search";
+
+const SOUND_KEY = "lf_shorts_sound";
+const HINT_KEY = "lf_shorts_swipe_hint";
+const AHEAD = 5;
+
+
+const readHistory = (): { kind: MediaKind; id: number }[] => {
+  try {
+    const list = JSON.parse(localStorage.getItem("lf_watch_history") ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+};
+const readSound = () => {
+  try {
+    return sessionStorage.getItem(SOUND_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+async function resolveTitles(items: { k: MediaKind; id: number }[]): Promise<ResolveResult[]> {
+  const res = await fetch("/api/shorts/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: items.map(({ k, id }) => ({ k, id })) }),
+  });
+  if (!res.ok) throw new Error(String(res.status));
+  return ((await res.json()) as { results: ResolveResult[] }).results;
+}
+
+/**
+ * Lumina Shorts: a TikTok / YouTube Shorts-style vertical feed of clips,
+ * teasers, trailers and behind-the-scenes videos, only for titles that can be
+ * watched in French on LuminaFlix, each with a "Watch now" button.
+ *
+ * - One YouTube player for the whole feed, laid (fixed) over the active
+ *   card's video box and reused for every short: sound turned on once stays on.
+ * - Each short plays its best ~45 s (skipping studio logos), then the next one.
+ * - What comes next is decided in this browser (lib/shorts/engine.ts).
+ */
+export default function ShortsFeed({ initial }: { initial: InitialShort }) {
+  const t = useTranslations("shorts");
+  const router = useRouter();
+  const [items, setItems] = useState<ShortItem[]>([]);
+  const [active, setActive] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "empty">("loading");
+  const [soundOn, setSoundOn] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [needTap, setNeedTap] = useState(false);
+  const [liked, setLiked] = useState<Record<string, boolean>>({});
+  const [hearts, setHearts] = useState<{ id: number; x: number; y: number; uid: string }[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchPending, setSearchPending] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState<Set<string>>(() => new Set());
+  const [swipeHint, setSwipeHint] = useState(false);
+
+  const itemsRef = useRef<ShortItem[]>([]);
+  const activeRef = useRef(0);
+  const poolRef = useRef<ShortCandidate[]>([]);
+  const roundRef = useRef(0);
+  const excludeRef = useRef(new Set<string>());
+  const fillingRef = useRef(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const boxes = useRef(new Map<string, HTMLDivElement>());
+  const progressEl = useRef<HTMLDivElement | null>(null);
+  const playerRef = useRef<YTPlayer | null>(null);
+  const [playerReady, setPlayerReady] = useState(false);
+  const soundRef = useRef(false);
+  const userPaused = useRef(false);
+  const view = useRef<{ uid: string; at: number; maxTime: number } | null>(null);
+  const lastTap = useRef(0);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  /* ---------- Page setup: full screen, no mini-player, remembered sound ---------- */
+  useEffect(() => {
+    closeMiniPlayer(); // one sound at a time
+    const html = document.documentElement;
+    const previous = html.style.overflow;
+    html.style.overflow = "hidden";
+    const sound = readSound();
+    soundRef.current = sound;
+    setSoundOn(sound);
+    seedProfile({ favoriteGenres: readFavoriteGenres(), history: readHistory() });
+    let hint = false;
+    try {
+      hint = !localStorage.getItem(HINT_KEY);
+    } catch {
+      // no hint
+    }
+    setSwipeHint(hint);
+    return () => {
+      html.style.overflow = previous;
+    };
+  }, []);
+
+  /* ---------- Feeding the feed ---------- */
+  const loadPool = useCallback(async () => {
+    const history = readHistory()
+      .slice(0, 3)
+      .map((h) => `${h.kind}:${h.id}`)
+      .join(",");
+    const params = new URLSearchParams({ genres: topGenres().join(","), history, round: String(roundRef.current) });
+    const res = await fetch(`/api/shorts/pool?${params}`);
+    const { items: pool } = (await res.json()) as { items: ShortCandidate[] };
+    const known = new Set(poolRef.current.map((c) => `${c.k}:${c.id}`));
+    poolRef.current = [...poolRef.current, ...pool.filter((c) => !known.has(`${c.k}:${c.id}`))];
+    return pool.length;
+  }, []);
+
+  const append = useCallback((next: ShortItem[], at?: number) => {
+    if (!next.length) return;
+    setItems((current) => {
+      const list = [...current];
+      list.splice(at ?? list.length, 0, ...next);
+      return list;
+    });
+    setStatus("ready");
+  }, []);
+
+  const fill = useCallback(
+    async (first = false) => {
+      if (fillingRef.current) return;
+      fillingRef.current = true;
+      try {
+        for (let guard = 0; guard < 5 && itemsRef.current.length - activeRef.current < AHEAD; guard++) {
+          if (!poolRef.current.length) await loadPool();
+          const recent = itemsRef.current.slice(-3).map((i) => ({ k: i.k, g: i.genres }) as ShortCandidate);
+          const picks = nextCandidates(poolRef.current, {
+            count: first && guard === 0 ? 3 : 6,
+            exclude: excludeRef.current,
+            recent,
+          });
+          if (!picks.length) {
+            // Everything here was seen: go deeper into the lists.
+            roundRef.current++;
+            if (roundRef.current > 5 || !(await loadPool())) break;
+            continue;
+          }
+          picks.forEach((c) => excludeRef.current.add(`${c.k}:${c.id}`));
+          const results = await resolveTitles(picks).catch(() => [] as ResolveResult[]);
+          const fresh: ShortItem[] = [];
+          for (const c of picks) {
+            const r = results.find((x) => x.k === c.k && x.id === c.id);
+            if (!r?.playable) {
+              if (r) markUnplayable(c);
+              continue;
+            }
+            const video = pickVideo(r.title);
+            if (video) fresh.push(toItem(r.title, video, c.s));
+          }
+          append(fresh);
+          itemsRef.current = [...itemsRef.current, ...fresh];
+        }
+      } finally {
+        fillingRef.current = false;
+        if (!itemsRef.current.length) setStatus("empty");
+      }
+    },
+    [append, loadPool],
+  );
+
+  // First shorts: the shared one (link) if any, then the recommendations.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (initial) {
+        excludeRef.current.add(`${initial.k}:${initial.id}`);
+        const [r] = await resolveTitles([initial]).catch(() => [] as ResolveResult[]);
+        if (!cancelled && r?.playable) {
+          const video = pickVideo(r.title, { prefer: initial.v });
+          if (video) {
+            const item = toItem(r.title, video, "link");
+            itemsRef.current = [item];
+            append([item]);
+          }
+        }
+      }
+      if (!cancelled) await fill(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [initial, fill, append]);
+
+  /* ---------- The single YouTube player ---------- */
+  useEffect(() => {
+    let cancelled = false;
+    let player: YTPlayer | null = null;
+    loadYouTubeApi()
+      .then((YT) => {
+        if (cancelled || !hostRef.current) return;
+        player = new YT.Player(hostRef.current, {
+          host: "https://www.youtube-nocookie.com",
+          width: "100%",
+          height: "100%",
+          playerVars: {
+            autoplay: 1,
+            mute: 1,
+            controls: 0,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            disablekb: 1,
+            fs: 0,
+            cc_load_policy: 0,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: () => {
+              if (cancelled) return;
+              playerRef.current = player;
+              setPlayerReady(true);
+            },
+            onStateChange: (e) => onStateRef.current(e.data),
+            onError: (e) => onErrorRef.current(e.data),
+          },
+        });
+      })
+      .catch(() => toast.error(t("playerError")));
+    return () => {
+      cancelled = true;
+      try {
+        player?.destroy();
+      } catch {
+        // already gone
+      }
+      playerRef.current = null;
+    };
+  }, [t]);
+
+  const activeItem = items[active];
+
+  const goTo = useCallback((index: number) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const target = Math.max(0, Math.min(index, itemsRef.current.length - 1));
+    scroller.scrollTo({ top: target * scroller.clientHeight, behavior: "smooth" });
+  }, []);
+
+  // Player state → feed.
+  const onStateRef = useRef<(state: number) => void>(() => {});
+  const onErrorRef = useRef<(code: number) => void>(() => {});
+  useEffect(() => {
+    onStateRef.current = (state) => {
+      if (state === YT_STATE.PLAYING) {
+        setNeedTap(false);
+        setPaused(false);
+        layerRef.current?.style.setProperty("--cover", "0");
+        // Very short videos: start from the beginning instead of skipping their logos.
+        const player = playerRef.current;
+        const item = itemsRef.current[activeRef.current];
+        if (player && item) {
+          const duration = player.getDuration();
+          if (duration > 0 && duration < item.start + 20 && player.getCurrentTime() > 1.5) player.seekTo(0, true);
+        }
+      } else if (state === YT_STATE.PAUSED) {
+        setPaused(userPaused.current);
+      } else if (state === YT_STATE.ENDED) {
+        // Segment over: next short.
+        if (!userPaused.current) goTo(activeRef.current + 1);
+      }
+    };
+    onErrorRef.current = () => {
+      // This video can't be played here (embedding disabled…): another video of the title, else the next short.
+      const index = activeRef.current;
+      const item = itemsRef.current[index];
+      if (!item) return;
+      markBadVideo(item.video.key);
+      const other = pickVideo(item);
+      if (other && other.key !== item.video.key) {
+        setItems((list) => list.map((it, i) => (i === index ? toItem(it, other, it.reason) : it)));
+      } else {
+        goTo(index + 1);
+      }
+    };
+  }, [goTo]);
+
+  // Active short → load it in the player, place the player over its box.
+  const placeLayer = useCallback(() => {
+    const item = itemsRef.current[activeRef.current];
+    const box = item && boxes.current.get(item.uid);
+    const layer = layerRef.current;
+    if (!box || !layer) return;
+    const r = box.getBoundingClientRect();
+    Object.assign(layer.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
+  }, []);
+
+  const activeUid = activeItem?.uid;
+  useEffect(() => {
+    const item = itemsRef.current[activeRef.current];
+    const player = playerRef.current;
+    if (!item || !playerReady || !player) return;
+    placeLayer();
+    layerRef.current?.style.setProperty("--cover", "1");
+    userPaused.current = false;
+    if (soundRef.current) {
+      player.unMute();
+      player.setVolume(100);
+    } else {
+      player.mute();
+    }
+    player.loadVideoById({ videoId: item.video.key, startSeconds: item.start, endSeconds: item.end });
+    markShown(item);
+    view.current = { uid: item.uid, at: Date.now(), maxTime: 0 };
+    if (progressEl.current) progressEl.current.style.width = "0%";
+    // Autoplay refused (some phones): ask for a tap.
+    const blocked = setTimeout(() => {
+      if (player.getPlayerState() !== YT_STATE.PLAYING && !userPaused.current) setNeedTap(true);
+    }, 3500);
+    // Segment progress.
+    const tick = setInterval(() => {
+      const time = player.getCurrentTime?.() ?? 0;
+      const duration = player.getDuration?.() ?? 0;
+      const from = duration > 0 && duration < item.start + 20 ? 0 : item.start;
+      const to = duration > 0 ? Math.min(item.end, duration) : item.end;
+      const ratio = Math.max(0, Math.min(1, (time - from) / Math.max(1, to - from)));
+      if (view.current?.uid === item.uid) view.current.maxTime = Math.max(view.current.maxTime, ratio);
+      if (progressEl.current) progressEl.current.style.width = `${ratio * 100}%`;
+    }, 250);
+    return () => {
+      clearTimeout(blocked);
+      clearInterval(tick);
+      // Leaving this short: what the visitor did with it.
+      const v = view.current;
+      if (v?.uid === item.uid) recordView(item, { dwellMs: Date.now() - v.at, ratio: v.maxTime });
+    };
+  }, [activeUid, playerReady, placeLayer]);
+
+  // Keep the player on its box (rotation, resize) and fetch more when needed.
+  useEffect(() => {
+    const onResize = () => placeLayer();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [placeLayer]);
+  useEffect(() => {
+    if (items.length && items.length - active < AHEAD) void fill();
+  }, [active, items.length, fill]);
+
+  // Pause when the tab is hidden.
+  useEffect(() => {
+    const onVisibility = () => {
+      const player = playerRef.current;
+      if (!player) return;
+      if (document.visibilityState === "hidden") player.pauseVideo();
+      else if (!userPaused.current) player.playVideo();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  /* ---------- Scrolling ---------- */
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onScroll = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    layerRef.current?.style.setProperty("--moving", "1");
+    if (swipeHint) {
+      setSwipeHint(false);
+      try {
+        localStorage.setItem(HINT_KEY, "1");
+      } catch {
+        // shown again next time
+      }
+    }
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => {
+      const index = Math.round(scroller.scrollTop / Math.max(1, scroller.clientHeight));
+      layerRef.current?.style.setProperty("--moving", "0");
+      if (index !== activeRef.current && index < itemsRef.current.length) {
+        activeRef.current = index;
+        setActive(index);
+        setNeedTap(false);
+        setPaused(false);
+      } else {
+        placeLayer();
+      }
+    }, 120);
+  }, [placeLayer, swipeHint]);
+
+  /* ---------- Actions ---------- */
+  const turnSoundOn = useCallback(
+    (on: boolean) => {
+      const player = playerRef.current;
+      soundRef.current = on;
+      setSoundOn(on);
+      try {
+        sessionStorage.setItem(SOUND_KEY, on ? "1" : "0");
+      } catch {
+        // for this page only
+      }
+      if (!player) return;
+      if (on) {
+        player.unMute();
+        player.setVolume(100);
+        player.playVideo();
+        const item = itemsRef.current[activeRef.current];
+        if (item) recordAction(item, "sound");
+      } else {
+        player.mute();
+      }
+    },
+    [],
+  );
+
+  const togglePause = useCallback(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    if (player.getPlayerState() === YT_STATE.PLAYING) {
+      userPaused.current = true;
+      player.pauseVideo();
+      setPaused(true);
+    } else {
+      userPaused.current = false;
+      player.playVideo();
+      setPaused(false);
+    }
+  }, []);
+
+  const toggleLike = useCallback((item: ShortItem, force?: boolean) => {
+    const key = `${item.k}:${item.id}`;
+    const next = force ?? !isLiked(item);
+    recordLike(item, next);
+    setLiked((map) => ({ ...map, [key]: next }));
+  }, []);
+
+  const onTap = useCallback(
+    (item: ShortItem, event: React.MouseEvent<HTMLDivElement>) => {
+      const now = Date.now();
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - rect.left - 48;
+      const y = event.clientY - rect.top - 48;
+      if (now - lastTap.current < 300) {
+        // Double tap: like (+ heart where the finger is).
+        if (tapTimer.current) clearTimeout(tapTimer.current);
+        lastTap.current = 0;
+        toggleLike(item, true);
+        const id = now;
+        setHearts((list) => [...list, { id, x: x + 48, y: y + 48, uid: item.uid }]);
+        setTimeout(() => setHearts((list) => list.filter((h) => h.id !== id)), 950);
+        return;
+      }
+      lastTap.current = now;
+      if (needTap) {
+        setNeedTap(false);
+        playerRef.current?.playVideo();
+        if (!soundRef.current) turnSoundOn(true);
+        return;
+      }
+      // First tap of the session turns the sound on (right away: it needs the tap itself).
+      if (!soundRef.current) {
+        turnSoundOn(true);
+        return;
+      }
+      tapTimer.current = setTimeout(togglePause, 260);
+    },
+    [needTap, toggleLike, togglePause, turnSoundOn],
+  );
+
+  const share = useCallback(
+    async (item: ShortItem) => {
+      recordAction(item, "share");
+      const url = `${window.location.origin}${shortHref(item.k, item.id, item.video.key)}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: item.title, text: t("shareText", { title: item.title }), url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        toast.success(t("linkCopied"));
+      } catch {
+        // cancelled
+      }
+    },
+    [t],
+  );
+
+  const otherVideo = useCallback((item: ShortItem, index: number) => {
+    const others = item.videos.filter((v) => v.key !== item.video.key);
+    if (!others.length) return;
+    const next = others[Math.floor(Math.random() * others.length)];
+    recordAction(item, "replay");
+    setItems((list) => list.map((it, i) => (i === index ? toItem(it, next, it.reason) : it)));
+  }, []);
+
+  /** Search result picked: its shorts play next (after checking it's watchable in French). */
+  const playCandidate = useCallback(
+    async (c: ShortCandidate) => {
+      const key = `${c.k}:${c.id}`;
+      setSearchPending(key);
+      try {
+        const [r] = await resolveTitles([c]);
+        if (!r?.playable) {
+          setUnavailable((set) => new Set(set).add(key));
+          return;
+        }
+        const videos = [pickVideo(r.title), ...r.title.videos].filter(
+          (v, i, all): v is NonNullable<typeof v> => !!v && all.findIndex((x) => x?.key === v.key) === i,
+        );
+        const fresh = videos.slice(0, 3).map((v) => toItem(r.title, v, "search"));
+        excludeRef.current.add(key);
+        const at = itemsRef.current.length ? activeRef.current + 1 : 0;
+        append(fresh, at);
+        itemsRef.current = [...itemsRef.current.slice(0, at), ...fresh, ...itemsRef.current.slice(at)];
+        setSearchOpen(false);
+        requestAnimationFrame(() => requestAnimationFrame(() => goTo(at)));
+      } catch {
+        toast.error(t("search.error"));
+      } finally {
+        setSearchPending(null);
+      }
+    },
+    [append, goTo, t],
+  );
+
+  // Keyboard (computers): ↑ ↓ / J K, M sound, Space pause.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (searchOpen || (e.target as HTMLElement)?.closest("input, textarea")) return;
+      if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        goTo(activeRef.current + 1);
+      } else if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        goTo(activeRef.current - 1);
+      } else if (e.key === "m") {
+        turnSoundOn(!soundRef.current);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        togglePause();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goTo, searchOpen, togglePause, turnSoundOn]);
+
+  const close = useCallback(() => {
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }, [router]);
+
+  const likedMap = useMemo(() => {
+    const map: Record<string, boolean> = {};
+    for (const item of items) {
+      const key = `${item.k}:${item.id}`;
+      map[key] = liked[key] ?? isLiked(item);
+    }
+    return map;
+  }, [items, liked]);
+
+  return (
+    <div className="dark fixed inset-0 z-101 bg-black text-white" role="region" aria-label={t("title")}>
+      <h1 className="sr-only">{t("title")}</h1>
+
+      {/* The feed */}
+      <div
+        ref={scrollerRef}
+        onScroll={onScroll}
+        className="no-scrollbar absolute inset-0 snap-y snap-mandatory overflow-y-scroll overscroll-contain"
+      >
+        {items.map((item, index) => (
+          <div key={item.uid} className="h-full w-full">
+            <ShortCard
+              item={item}
+              active={index === active}
+              liked={likedMap[`${item.k}:${item.id}`] ?? false}
+              soundOn={soundOn}
+              paused={paused}
+              needTap={needTap}
+              hearts={hearts.filter((h) => h.uid === item.uid)}
+              boxRef={(el) => {
+                if (el) boxes.current.set(item.uid, el);
+                else boxes.current.delete(item.uid);
+              }}
+              progressRef={
+                index === active
+                  ? (el) => {
+                      progressEl.current = el;
+                    }
+                  : undefined
+              }
+              onTap={(e) => onTap(item, e)}
+              onLike={() => toggleLike(item)}
+              onSound={() => turnSoundOn(!soundRef.current)}
+              onShare={() => void share(item)}
+              onOtherVideo={() => otherVideo(item, index)}
+              onCta={() => recordAction(item, "cta")}
+              onInfo={() => recordAction(item, "info")}
+            />
+          </div>
+        ))}
+
+        {status === "loading" && !items.length && (
+          <div className="flex h-full flex-col items-center justify-center gap-4">
+            <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-linear-to-br from-pink-500 to-amber-400 shadow-[0_0_50px_rgba(236,72,153,0.6)]">
+              <Clapperboard className="h-8 w-8" aria-hidden />
+            </span>
+            <p className="flex items-center gap-2 text-sm font-bold text-white/70">
+              <Loader2 className="h-4 w-4 animate-spin text-pink-400" aria-hidden />
+              {t("loading")}
+            </p>
+          </div>
+        )}
+        {status === "empty" && !items.length && (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+            <p className="text-lg font-black">{t("emptyTitle")}</p>
+            <p className="text-sm text-white/60">{t("emptyBody")}</p>
+          </div>
+        )}
+        {items.length > 0 && (
+          <div className="flex h-24 items-center justify-center">
+            <Loader2 className="h-5 w-5 animate-spin text-white/40" aria-hidden />
+          </div>
+        )}
+      </div>
+
+      {/* The single YouTube player, laid over the active card's video box */}
+      <div
+        ref={layerRef}
+        aria-hidden
+        className="pointer-events-none fixed z-15 overflow-hidden bg-transparent opacity-[calc(1-var(--moving,0))] transition-opacity duration-150 [&_iframe]:h-full [&_iframe]:w-full"
+        style={{ top: 0, left: 0, width: 0, height: 0 }}
+      >
+        <div className="h-full w-full opacity-[calc(1-var(--cover,1))] transition-opacity duration-300">
+          <div ref={hostRef} />
+        </div>
+      </div>
+
+      {/* Top bar */}
+      <div
+        data-no-smartlink
+        className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-linear-to-b from-black/70 to-transparent pt-[env(safe-area-inset-top,0px)]"
+      >
+        <div className="pointer-events-auto mx-auto flex h-14 w-full max-w-[calc(100dvh*0.5625)] items-center justify-between px-2 md:max-w-none md:px-6">
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t("close")}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+          </button>
+          <p className="flex items-center gap-2 text-base font-black tracking-tight">
+            <span className="flex h-7 w-7 rotate-3 items-center justify-center rounded-lg bg-linear-to-br from-pink-500 to-amber-400">
+              <Clapperboard className="h-4 w-4" aria-hidden />
+            </span>
+            Lumina <span className="text-pink-400">Shorts</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("search.open")}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+          >
+            <Search className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      {/* Computers: previous / next */}
+      <div data-no-smartlink className="absolute top-1/2 right-6 z-30 hidden -translate-y-1/2 flex-col gap-3 md:flex">
+        <button
+          type="button"
+          onClick={() => goTo(active - 1)}
+          disabled={active === 0}
+          aria-label={t("previous")}
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 disabled:opacity-30"
+        >
+          <ChevronUp className="h-6 w-6" aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => goTo(active + 1)}
+          aria-label={t("next")}
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+        >
+          <ChevronDown className="h-6 w-6" aria-hidden />
+        </button>
+      </div>
+
+      {/* First visit: "swipe up" */}
+      {swipeHint && items.length > 1 && (
+        <div className="pointer-events-none absolute inset-x-0 top-[57%] z-30 flex justify-center">
+          <span className="flex flex-col items-center gap-1 rounded-2xl bg-black/60 px-4 py-3 text-xs font-black ring-1 ring-white/15 backdrop-blur-md">
+            <ChevronUp className="h-6 w-6 animate-bounce text-pink-400" aria-hidden />
+            {t("swipeHint")}
+          </span>
+        </div>
+      )}
+
+      {searchOpen && (
+        <ShortsSearch
+          onClose={() => setSearchOpen(false)}
+          onPick={(c) => void playCandidate(c)}
+          pending={searchPending}
+          unavailable={unavailable}
+        />
+      )}
+
+    </div>
+  );
+}

@@ -30,6 +30,9 @@ import PullToReload from "@/components/nav/pull-to-reload";
 import AnalyticsTracker from "@/components/analytics/analytics-tracker";
 import OfflineGuard from "@/components/offline-guard";
 import UploadWidget from "@/components/community/upload-widget";
+import PlayerDock from "@/components/mini-player/player-dock";
+import RouletteDialog from "@/components/roulette/roulette-dialog";
+import ShortsAnnouncement from "@/components/shorts/shorts-announcement";
 import PWAInstallModal from "@/components/pwa/pwa-install-modal";
 import OnboardingWizard from "@/components/onboarding/onboarding-wizard";
 import ServiceWorkerRegistrar from "@/components/pwa/service-worker-registrar";
@@ -139,6 +142,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 {children}
                 <Footer />
               </MediaDetailsProvider>
+              {/* Player videos: over the player box on its page, floating mini-player everywhere else */}
+              <PlayerDock />
+              {/* "Pick one for me" (navbar dice, home banner) */}
+              <RouletteDialog />
+              {/* Lumina Shorts launch: once per browser, after the onboarding */}
+              <ShortsAnnouncement />
               <PostAuthRedirect />
               <Toaster />
               {/* Reminders (small cards) after the first-visit onboarding: notifications, account (signed-out only), install */}

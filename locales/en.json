@@ -77,7 +77,9 @@
     "communityReview": "Community review",
     "feeds": "News",
     "referral": "No ads",
-    "adsControl": "Ads control"
+    "adsControl": "Ads control",
+    "shorts": "Shorts",
+    "discover": "Discover"
   },
   "auth": {
     "signIn": "Sign in",
@@ -184,7 +186,8 @@
     "sections": {
       "navigation": "Navigation",
       "support": "Support",
-      "premium": "Premium"
+      "premium": "Premium",
+      "discover": "Discover"
     },
     "links": {
       "home": "Home",
@@ -200,7 +203,12 @@
       "plus": "Lumina Plus",
       "plans": "Compare plans",
       "devices": "Ways to watch",
-      "tutorial": "Tutorials"
+      "tutorial": "Tutorials",
+      "discover": "All our picks",
+      "tonight": "What to watch tonight?",
+      "news": "New this week",
+      "bestMovies": "Best movies",
+      "shorts": "Lumina Shorts"
     },
     "social": {
       "facebook": "Facebook",
@@ -543,7 +551,8 @@
     "language": "Trailer language",
     "fallbackNotice": "No {requested} trailer is available — showing the {available} version.",
     "openYoutube": "Watch on YouTube",
-    "playerTitle": "Trailer: {title}"
+    "playerTitle": "Trailer: {title}",
+    "similar": "Titles like {title}"
   },
   "notFound": {
     "title": "404",
@@ -1433,7 +1442,8 @@
       "Rumored": "Rumored",
       "Pilot": "Pilot"
     },
-    "fullDetails": "Full details"
+    "fullDetails": "Full details",
+    "allSimilar": "All titles like {title}"
   },
   "community": {
     "badge": "Community",
@@ -1732,6 +1742,22 @@
       "referral": {
         "title": "Watch ad-free, for free",
         "description": "Invite friends and open your daily and weekly gifts to switch every ad off, without ever paying."
+      },
+      "shorts": {
+        "title": "Lumina Shorts",
+        "description": "Full-screen clips, teasers and behind-the-scenes to scroll like TikTok — with “Watch now” one tap away."
+      },
+      "roulette": {
+        "title": "The roulette",
+        "description": "Don't know what to watch? The dice picks a well-rated title for you, available in French dub or subtitles."
+      },
+      "miniPlayer": {
+        "title": "The mini-player",
+        "description": "Start a video and keep browsing: it stays in a small window you can move around."
+      },
+      "discover": {
+        "title": "Discover",
+        "description": "The best movies by genre and year, similar titles, actors, new releases…"
       }
     }
   },
@@ -2190,5 +2216,375 @@
       "UNKNOWN": "Couldn't save. Please try again."
     },
     "legacyMonetag": "Monetag Multi-Tag (old)"
+  },
+  "miniPlayer": {
+    "expand": "Expand",
+    "close": "Close the mini-player",
+    "hint": "Your video keeps playing here — drag it anywhere"
+  },
+  "roulette": {
+    "cta": "I don't know what to watch — pick one for me",
+    "eyebrow": "Roulette",
+    "bannerBody": "A random, well-rated movie or series, available in French dub or French subtitles.",
+    "title": "I don't know what to watch",
+    "subtitle": "Pick a type and a genre (or don't), we'll do the rest.",
+    "close": "Close",
+    "kinds": {
+      "any": "Anything",
+      "movie": "Movies",
+      "tv": "Series",
+      "anime": "Anime",
+      "kdrama": "K-Drama"
+    },
+    "allGenres": "All genres",
+    "ready": "Ready?",
+    "spin": "Pick one for me",
+    "spinning": "Spinning…",
+    "again": "Spin again",
+    "searching": "Looking for a title available in French…",
+    "empty": "Nothing found with these filters right now. Try another genre!",
+    "error": "Oops, the roulette got stuck. Try again.",
+    "yourPick": "Tonight you're watching",
+    "watch": "Watch now",
+    "info": "Info",
+    "minutes": "{count} min",
+    "seasons": "{count, plural, one {# season} other {# seasons}}",
+    "note": "Every pick is checked: it's available in French dub or subtitles on LuminaFlix."
+  },
+  "shorts": {
+    "title": "Lumina Shorts",
+    "metaTitle": "Lumina Shorts — clips and trailers to scroll",
+    "metaDescription": "Full-screen clips, teasers and behind-the-scenes of movies, series, anime and K-dramas. Like what you see? Watch it in French dub or subtitles on LuminaFlix.",
+    "loading": "Getting your shorts ready…",
+    "emptyTitle": "Nothing more to show for now",
+    "emptyBody": "Come back a bit later: new clips arrive every day.",
+    "close": "Leave Lumina Shorts",
+    "previous": "Previous short",
+    "next": "Next short",
+    "swipeHint": "Swipe up for more",
+    "tapForSound": "Tap to turn the sound on",
+    "like": "Like",
+    "liked": "Liked",
+    "soundOn": "Sound",
+    "soundOff": "Muted",
+    "share": "Share",
+    "otherVideo": "Other video",
+    "info": "Info",
+    "watchNow": "Watch now",
+    "shareText": "Check out this clip of {title} on LuminaFlix",
+    "linkCopied": "Link copied!",
+    "playerError": "The video player couldn't load. Check your connection.",
+    "kinds": {
+      "movie": "Movie",
+      "tv": "Series",
+      "anime": "Anime",
+      "kdrama": "K-Drama"
+    },
+    "types": {
+      "clip": "Clip",
+      "teaser": "Teaser",
+      "trailer": "Trailer",
+      "featurette": "Featurette",
+      "bts": "Behind the scenes",
+      "bloopers": "Bloopers"
+    },
+    "search": {
+      "open": "Search shorts",
+      "title": "Search",
+      "close": "Close search",
+      "placeholder": "A movie, a series, an anime…",
+      "clear": "Clear",
+      "searching": "Searching…",
+      "noResults": "No results",
+      "hint": "Search a title: its clips start right away.",
+      "unavailable": "Not available in French yet",
+      "error": "Search failed. Try again."
+    },
+    "announce": {
+      "badge": "New",
+      "title": "Hey there, big news! Introducing Lumina Shorts",
+      "body": "Full-screen clips, teasers and behind-the-scenes to scroll like TikTok. Like a title? One tap on “Watch now” and you're in — everything is available in French dub or subtitles.",
+      "point1": "Swipe for the next",
+      "point2": "One tap for sound",
+      "point3": "“Watch now” in one tap",
+      "cta": "Discover Lumina Shorts",
+      "later": "Later"
+    }
+  },
+  "seoPages": {
+    "crumbHome": "Home",
+    "crumbDiscover": "Discover",
+    "posterAlt": "{title} poster",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "watch": "Watch",
+    "trailerInfo": "Trailer & info",
+    "watchTitle": "Watch {title}",
+    "faqTitle": "Frequently asked questions",
+    "related": "See also",
+    "byGenre": "The best by genre",
+    "links": {
+      "tonight": "What to watch tonight?",
+      "bestYear": "Best movies of {year}",
+      "shorts": "Lumina Shorts",
+      "discover": "All our picks"
+    },
+    "best": {
+      "eyebrow": "Ranking",
+      "title": "The best {label} {period}",
+      "metaTitle": "Top {count} best {label} {period}",
+      "metaDescription": "The {count} best {label} {period} according to viewers: {names}… Trailers, synopses and streaming on LuminaFlix.",
+      "intro": "Here are the {count} best {label} {period}, ranked by the ratings of thousands of viewers (TMDB). At the top: {first} ({firstRating}/10), followed by {second} and {third}. Every title has its trailer and synopsis, and can be watched on LuminaFlix in French dub or subtitles when available.",
+      "period": {
+        "all": "of all time",
+        "year": "of {year}"
+      },
+      "kinds": {
+        "films": {
+          "plural": "movies",
+          "singular": "movie"
+        },
+        "series": {
+          "plural": "series",
+          "singular": "series"
+        },
+        "anime": {
+          "plural": "anime",
+          "singular": "anime"
+        },
+        "k-dramas": {
+          "plural": "K-dramas",
+          "singular": "K-drama"
+        }
+      },
+      "films": {
+        "action": {
+          "plural": "action movies",
+          "singular": "action movie"
+        },
+        "aventure": {
+          "plural": "adventure movies",
+          "singular": "adventure movie"
+        },
+        "animation": {
+          "plural": "animated movies",
+          "singular": "animated movie"
+        },
+        "comedie": {
+          "plural": "comedies",
+          "singular": "comedy"
+        },
+        "crime": {
+          "plural": "crime movies",
+          "singular": "crime movie"
+        },
+        "documentaire": {
+          "plural": "documentaries",
+          "singular": "documentary"
+        },
+        "drame": {
+          "plural": "dramas",
+          "singular": "drama"
+        },
+        "famille": {
+          "plural": "family movies",
+          "singular": "family movie"
+        },
+        "fantastique": {
+          "plural": "fantasy movies",
+          "singular": "fantasy movie"
+        },
+        "histoire": {
+          "plural": "history movies",
+          "singular": "history movie"
+        },
+        "horreur": {
+          "plural": "horror movies",
+          "singular": "horror movie"
+        },
+        "musique": {
+          "plural": "music movies",
+          "singular": "music movie"
+        },
+        "mystere": {
+          "plural": "mystery movies",
+          "singular": "mystery movie"
+        },
+        "romance": {
+          "plural": "romance movies",
+          "singular": "romance movie"
+        },
+        "science-fiction": {
+          "plural": "sci-fi movies",
+          "singular": "sci-fi movie"
+        },
+        "thriller": {
+          "plural": "thrillers",
+          "singular": "thriller"
+        },
+        "guerre": {
+          "plural": "war movies",
+          "singular": "war movie"
+        },
+        "western": {
+          "plural": "westerns",
+          "singular": "western"
+        }
+      },
+      "series": {
+        "action": {
+          "plural": "action series",
+          "singular": "action series"
+        },
+        "aventure": {
+          "plural": "adventure series",
+          "singular": "adventure series"
+        },
+        "animation": {
+          "plural": "animated series",
+          "singular": "animated series"
+        },
+        "comedie": {
+          "plural": "comedy series",
+          "singular": "comedy series"
+        },
+        "crime": {
+          "plural": "crime series",
+          "singular": "crime series"
+        },
+        "documentaire": {
+          "plural": "documentary series",
+          "singular": "documentary series"
+        },
+        "drame": {
+          "plural": "drama series",
+          "singular": "drama series"
+        },
+        "famille": {
+          "plural": "family series",
+          "singular": "family series"
+        },
+        "fantastique": {
+          "plural": "fantasy series",
+          "singular": "fantasy series"
+        },
+        "mystere": {
+          "plural": "mystery series",
+          "singular": "mystery series"
+        },
+        "science-fiction": {
+          "plural": "sci-fi series",
+          "singular": "sci-fi series"
+        },
+        "guerre": {
+          "plural": "war series",
+          "singular": "war series"
+        },
+        "western": {
+          "plural": "western series",
+          "singular": "western series"
+        }
+      },
+      "linkYear": "In {year}",
+      "moreYears": "Other years",
+      "moreGenres": "Other genres",
+      "moreKinds": "Other rankings",
+      "faq": {
+        "bestQ": "What is the best {singular} {period}?",
+        "bestA": "{title} ({year}) is the best rated in this ranking, with {rating}/10 from {votes} viewer votes.",
+        "whereQ": "Where to stream these {label}?",
+        "whereA": "On LuminaFlix: open a title to watch its trailer, then press play. French dub and subtitle availability is checked automatically before each playback.",
+        "howQ": "How is this ranking made?",
+        "howA": "Titles are ranked by average viewer rating (TMDB), with at least {min} votes to leave out unrepresentative scores. The list is updated every day."
+      }
+    },
+    "similar": {
+      "eyebrow": "If you liked",
+      "youLiked": "You liked",
+      "more": "More ideas",
+      "faqWhereQ": "Where to stream {title}?",
+      "faqWhereA": "{title} and every title on this page can be watched on LuminaFlix, with trailer, synopsis and playback in French dub or subtitles when available.",
+      "movies": {
+        "title": "Movies like {title}",
+        "metaTitle": "Movies like {title}: what to watch next?",
+        "metaDescription": "Loved {title}? Here are the movies like it: {names}… Stream them on LuminaFlix.",
+        "intro": "Loved {title}? Here are {count} movies with a similar mood, genre ({genres}) or themes, starting with {first} and {second}. Trailer, synopsis and playback for each.",
+        "listTitle": "Movies to watch if you liked {title}",
+        "faqQ": "What movies are like {title}?",
+        "faqA": "If you liked {title}, try {names}. According to viewers, they share its genre and atmosphere.",
+        "short": "Like {title}"
+      },
+      "series": {
+        "title": "Series like {title}",
+        "metaTitle": "Series like {title}: what to watch next?",
+        "metaDescription": "Loved {title}? Here are the series like it: {names}… Stream them on LuminaFlix.",
+        "intro": "Loved {title}? Here are {count} series with a similar mood, genre ({genres}) or themes, starting with {first} and {second}. Trailer, episodes and playback for each.",
+        "listTitle": "Series to watch if you liked {title}",
+        "faqQ": "What series are like {title}?",
+        "faqA": "If you liked {title}, try {names}. According to viewers, they share its genre and atmosphere.",
+        "short": "Like {title}"
+      }
+    },
+    "actor": {
+      "eyebrow": "Filmography",
+      "title": "Movies and series with {name}",
+      "metaTitle": "{name}: movies and series to stream",
+      "metaDescription": "All the movies and series with {name}: {names}… Trailers and streaming on LuminaFlix.",
+      "intro": "Find {count} movies and series with {name}, from the most popular to the hidden gems — including {best}. Every title has its trailer and can be watched on LuminaFlix.",
+      "born": "Born {date}",
+      "bio": "Biography",
+      "filmography": "{name}'s movies and series",
+      "faqQ": "What movies and series is {name} in?",
+      "faqA": "{name} appears in {names}, among others. The full list is on this page.",
+      "faqBestQ": "What is the best movie or series with {name}?",
+      "faqBestA": "According to viewers, {title} ({rating}/10) is one of the best rated titles with {name}."
+    },
+    "news": {
+      "eyebrow": "Right now",
+      "title": "New movies and series right now",
+      "metaTitle": "New movies and series this week",
+      "metaDescription": "Movies released in the last weeks and series with new episodes, to stream on LuminaFlix.",
+      "intro": "Movies released in the last weeks and series with new episodes, by popularity — including {movie} and {series}. Updated several times a day.",
+      "movies": "New movies",
+      "series": "Series with new episodes"
+    },
+    "tonight": {
+      "eyebrow": "Tonight",
+      "title": "What to watch tonight?",
+      "metaTitle": "What to watch tonight? Trending movies and series",
+      "metaDescription": "No idea for tonight? Today's trending movies and series, a roulette that picks for you and clips to scroll on LuminaFlix.",
+      "intro": "No idea for tonight? Here's what everyone is watching today (starting with {movie}). Still undecided? Spin the roulette, or scroll the clips of Lumina Shorts.",
+      "shortsTitle": "Scroll Lumina Shorts",
+      "shortsBody": "Full-screen clips: tap “Watch now” when a title catches your eye.",
+      "movies": "Trending movies today",
+      "series": "Trending series today",
+      "faqQ": "What movie or series to watch tonight?",
+      "faqA": "Today, {movie} and {series} are among the most watched titles. For a random idea, the roulette picks a well-rated title available in French.",
+      "faqRouletteQ": "How does the roulette work?",
+      "faqRouletteA": "Pick a type (movie, series, anime, K-drama) and a genre if you like, then spin: it draws a well-rated title at random and checks it's available in French before suggesting it."
+    },
+    "discover": {
+      "eyebrow": "Discover",
+      "title": "All our picks",
+      "metaTitle": "Discover: best movies, series, anime and K-dramas",
+      "metaDescription": "The best movies and series by genre and year, titles like your favourites, actors' filmographies, new releases and ideas for tonight.",
+      "intro": "Rankings by genre and year, titles like your favourites, actors' filmographies, the latest releases: everything to find your next movie or series.",
+      "tonight": "What to watch tonight?",
+      "tonightBody": "Today's trends and the roulette",
+      "news": "New releases",
+      "newsBody": "Latest movies and new episodes",
+      "shorts": "Lumina Shorts",
+      "shortsBody": "Clips to scroll",
+      "bestYear": "Best movies of {year}",
+      "bestYearBody": "The ranking of the year",
+      "bestTitle": "Rankings",
+      "byKind": "By type",
+      "movieGenres": "Movies by genre",
+      "seriesGenres": "Series by genre",
+      "byYear": "By year",
+      "similarTitle": "If you liked…",
+      "similarMovies": "Movies like",
+      "similarSeries": "Series like",
+      "actorsTitle": "Popular actors"
+    }
   }
 }

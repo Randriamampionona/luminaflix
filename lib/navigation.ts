@@ -1,6 +1,7 @@
 /** Single source of truth for navigation (navbar, mobile sheet, footer). */
 export const NAV_ITEMS = [
   { key: "movies", href: "/movies" },
+  { key: "shorts", href: "/shorts" },
   { key: "newPopular", href: "/new-popular" },
   { key: "kdrama", href: "/k-drama" },
   { key: "library", href: "/library" },
@@ -11,6 +12,7 @@ export const NAV_ITEMS = [
   { key: "feeds", href: "/feeds" },
   { key: "referral", href: "/referral" },
   { key: "collections", href: "/collections" },
+  { key: "discover", href: "/decouvrir" },
   { key: "comingSoon", href: "/coming-soon" },
   { key: "userRank", href: "/user-rank" },
   { key: "favorites", href: "/favorites" },
@@ -41,6 +43,16 @@ export const FOOTER_SECTIONS = [
       { key: "contact", href: "/contact" },
       { key: "terms", href: "/terms" },
       { key: "privacy", href: "/privacy" },
+    ],
+  },
+  {
+    key: "discover",
+    links: [
+      { key: "discover", href: "/decouvrir" },
+      { key: "tonight", href: "/que-regarder-ce-soir" },
+      { key: "news", href: "/nouveautes" },
+      { key: "bestMovies", href: "/meilleurs/films" },
+      { key: "shorts", href: "/shorts" },
     ],
   },
   {

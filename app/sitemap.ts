@@ -3,10 +3,12 @@ import { COLLECTIONS } from "@/lib/collections";
 import { SITE_URL } from "@/lib/site-url";
 import { isKoreanSeries } from "@/lib/media";
 import { tmdb } from "@/lib/tmdb";
+import { allBestSlugs, sitemapSeoEntries } from "@/lib/seo-pages";
 import type { Movie, TMDBResponse } from "@/typing";
 
 /**
- * sitemap.xml (rebuilt daily): main pages, collections, trailer/info pages of
+ * sitemap.xml (rebuilt daily): main pages, collections, SEO pages (best-of lists,
+ * "similar to", actors, new releases, tonight, Shorts), trailer/info pages of
  * popular movies, and the K-drama / anime / TV-show pages of popular series.
  * Player pages are left out on purpose (only info pages are indexed).
  */
@@ -25,13 +27,14 @@ async function pages(path: string, params: Record<string, string | number>, coun
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticPages = ["", "/movies", "/tv-shows", "/k-drama", "/anime", "/new-popular", "/genres", "/collections", "/coming-soon", "/user-rank", "/download_app", "/help", "/tutorial"];
+  const staticPages = ["", "/decouvrir", "/que-regarder-ce-soir", "/nouveautes", "/shorts", "/movies", "/tv-shows", "/k-drama", "/anime", "/new-popular", "/genres", "/collections", "/coming-soon", "/user-rank", "/download_app", "/help", "/tutorial"];
 
-  const [movies, kdramas, anime, tv] = await Promise.all([
+  const [movies, kdramas, anime, tv, seo] = await Promise.all([
     pages("/movie/popular", {}, 5),
     pages("/discover/tv", { with_origin_country: "KR", sort_by: "popularity.desc" }, 3),
     pages("/discover/tv", { with_genres: 16, with_origin_country: "JP", sort_by: "popularity.desc" }, 3),
     pages("/tv/popular", {}, 3),
+    sitemapSeoEntries(),
   ]);
 
   const seen = new Set<string>();
@@ -44,6 +47,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages.map((p) => entry(p, p === "" ? 1 : 0.8)),
     ...COLLECTIONS.map((c) => entry(`/collections/${c.slug}`, 0.7)),
+    // SEO pages (lib/seo-pages.ts): best-of lists, "similar to", actors.
+    ...allBestSlugs().map((slug) => entry(`/meilleurs/${slug}`, 0.7)),
+    ...seo.similar.map((path) => entry(path, 0.6)),
+    ...seo.actors.map((path) => entry(path, 0.5)),
     ...movies.map((m) => entry(`/trailer/${m.id}?type=movie`, 0.6)),
     ...kdramas.map((s) => entry(`/k-drama/${s.id}`, 0.6)),
     ...anime.map((s) => entry(`/anime/${s.id}`, 0.6)),

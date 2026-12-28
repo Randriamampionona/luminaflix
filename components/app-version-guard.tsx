@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { getDockState } from "@/lib/mini-player";
 
 const CURRENT = process.env.NEXT_PUBLIC_BUILD_ID ?? "";
 const CHECK_EVERY_MS = 2 * 60_000;
@@ -48,11 +49,12 @@ export default function AppVersionGuard() {
     };
   }, []);
 
-  // New version known: the next page change is a full load of the new version.
+  // New version known: the next page change is a full load of the new version
+  // (not while a video plays in the floating mini-player: it would stop it).
   useEffect(() => {
     if (pathname === firstPath.current) return;
     firstPath.current = pathname;
-    if (outdated.current) window.location.reload();
+    if (outdated.current && !getDockState().session?.engaged) window.location.reload();
   }, [pathname]);
 
   return null;

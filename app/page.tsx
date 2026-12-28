@@ -18,6 +18,7 @@ import { BannerSkeleton, GenreTilesSkeleton, HeroSkeleton, RowSkeleton } from "@
 import NewUsersBanner from "@/components/new-users-banner";
 import { getWelcomeBanner } from "@/action/get-newest-users.action";
 import PageAd from "@/components/ads/page-ad";
+import { RouletteBanner } from "@/components/roulette/roulette-button";
 
 /**
  * Streams section by section: each block has a skeleton that matches its
@@ -36,6 +37,9 @@ export default async function HomePage() {
         {/* The app's sections at a glance, right under the hero */}
         <QuickAccess />
       </Suspense>
+
+      {/* "I don't know what to watch — pick one for me" */}
+      <RouletteBanner />
 
       {/* Shown for 7 days after the latest sign-up: welcome the newest members. */}
       {welcome && <NewUsersBanner users={welcome.users} />}
