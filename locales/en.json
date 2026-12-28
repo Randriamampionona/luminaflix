@@ -2309,6 +2309,19 @@
       "point3": "“Watch now” in one tap",
       "cta": "Discover Lumina Shorts",
       "later": "Later"
+    },
+    "ads": {
+      "label": "Sponsored",
+      "supports": "Ads keep LuminaFlix free",
+      "title": "Ad",
+      "body": "Tap “Learn more” to see the offer, or “Ignore” to get back to the shorts.",
+      "learnMore": "Learn more",
+      "ignore": "Ignore",
+      "loading": "Loading the ad…",
+      "mute": "Mute",
+      "unmute": "Turn sound on",
+      "replay": "Replay",
+      "empty": "No ad right now — swipe to keep going."
     }
   },
   "seoPages": {

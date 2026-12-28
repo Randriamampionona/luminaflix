@@ -86,3 +86,16 @@ export function parseShortParam(s?: string, v?: string): InitialShort {
   if (!match) return null;
   return { k: match[1] as MediaKind, id: Number(match[2]), v: v && /^[\w-]{6,20}$/.test(v) ? v : undefined };
 }
+
+/** An ad card between shorts (Adsterra Native Banner or HilltopAds VAST video). */
+export interface AdEntry {
+  kind: "ad";
+  uid: string;
+  format: "native" | "vast";
+  /** Second try with the other network (the first one had no ad). */
+  retry?: boolean;
+  /** No ad could be loaded, and the card is already behind the visitor (kept so the feed doesn't jump). */
+  empty?: boolean;
+}
+export type FeedEntry = ShortItem | AdEntry;
+export const isAd = (entry: FeedEntry | undefined): entry is AdEntry => (entry as AdEntry | undefined)?.kind === "ad";

@@ -228,8 +228,11 @@ export function nextCandidates(
   return picks;
 }
 
-/** Which of the title's videos to show: the visitor's favourite formats, short ones first, not seen yet. */
-export function pickVideo(title: ShortTitle, { prefer }: { prefer?: string } = {}): ShortVideo | null {
+/**
+ * Which of the title's videos to show: in the app's language (else English,
+ * else any), then the visitor's favourite formats, short ones first, not seen yet.
+ */
+export function pickVideo(title: ShortTitle, { prefer, lang }: { prefer?: string; lang?: string } = {}): ShortVideo | null {
   const p = load();
   const now = Date.now();
   const options = title.videos.filter((v) => !p.bad.includes(v.key));
@@ -249,7 +252,9 @@ export function pickVideo(title: ShortTitle, { prefer }: { prefer?: string } = {
   const scored = options.map((v, order) => {
     const typeAff = tanh((p.types[v.type] ?? 0) / 5);
     const seen = p.seenVideos[v.key] && now - p.seenVideos[v.key] < 30 * DAY ? -1.5 : 0;
-    return { v, s: base[v.type] + typeAff + seen + (v.official ? 0.1 : 0) - order * 0.05 + Math.random() * 0.2 };
+    // Language first: a video in the app's language always beats the others; English is the fallback.
+    const language = lang && v.lang === lang ? 3 : v.lang === "en" ? 1 : 0;
+    return { v, s: language + base[v.type] + typeAff + seen + (v.official ? 0.1 : 0) - order * 0.05 + Math.random() * 0.2 };
   });
   scored.sort((a, b) => b.s - a.s);
   return scored[0].v;

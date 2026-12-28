@@ -89,13 +89,21 @@ export function toCandidate(item: Movie, forceTv = false): Candidate | null {
   };
 }
 
-/** One TMDB list → candidates (cached by the TMDB layer). */
+/** The two languages the app speaks → TMDB's language codes. */
+type AppLang = "fr" | "en";
+export const TMDB_LANG: Record<AppLang, string> = { fr: "fr-FR", en: "en-US" };
+export const toAppLang = (value: unknown): AppLang | null => (value === "fr" || value === "en" ? value : null);
+
+/** One TMDB list → candidates (cached by the TMDB layer). `lang`: this language instead of the request's. */
 export async function listCandidates(
   path: string,
   params: Record<string, string | number> = {},
-  { tv = false, revalidate = REVALIDATE.default }: { tv?: boolean; revalidate?: number } = {},
+  { tv = false, revalidate = REVALIDATE.default, lang }: { tv?: boolean; revalidate?: number; lang?: AppLang | null } = {},
 ): Promise<Candidate[]> {
-  const data = await tmdb<TMDBResponse>(path, params, { revalidate });
+  const data = await tmdb<TMDBResponse>(path, lang ? { ...params, language: TMDB_LANG[lang] } : params, {
+    revalidate,
+    localized: !lang,
+  });
   return (data?.results ?? []).map((item) => toCandidate(item, tv)).filter((c): c is Candidate => !!c);
 }
 
@@ -153,12 +161,22 @@ interface TitleWithVideos {
 
 /**
  * Details of a title with its YouTube videos in French, English and without
- * language (one request, `append_to_response=videos`), cached 6 h.
+ * language (one request, `append_to_response=videos`), cached 6 h. Texts in
+ * `lang` (the visitor's language) — a French title without a French synopsis
+ * gets the English one.
  */
-export function titleWithVideos(kind: MediaKind, id: number | string) {
-  return tmdb<TitleWithVideos>(
-    `/${kind === "movie" ? "movie" : "tv"}/${id}`,
-    { append_to_response: "videos", include_video_language: "fr,en,null" },
-    { revalidate: 6 * 3600 },
-  );
+export async function titleWithVideos(kind: MediaKind, id: number | string, lang?: AppLang | null) {
+  const path = `/${kind === "movie" ? "movie" : "tv"}/${id}`;
+  const params = { append_to_response: "videos", include_video_language: "fr,en,null" };
+  if (!lang) return tmdb<TitleWithVideos>(path, params, { revalidate: 6 * 3600 });
+  const details = await tmdb<TitleWithVideos>(path, { ...params, language: TMDB_LANG[lang] }, { revalidate: 6 * 3600, localized: false });
+  if (details && lang !== "en" && !details.overview?.trim()) {
+    const en = await tmdb<TitleWithVideos>(path, { language: "en-US" }, { revalidate: 6 * 3600, localized: false });
+    if (en?.overview) details.overview = en.overview;
+    if (!(details.title || details.name) && (en?.title || en?.name)) {
+      details.title = en.title;
+      details.name = en.name;
+    }
+  }
+  return details;
 }

@@ -2,9 +2,11 @@
 
 import { ArrowLeft, ChevronDown, ChevronUp, Clapperboard, Loader2, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { adUnitOn } from "@/lib/ad-control/client";
+import { isAdFreeNow } from "@/lib/ad-free";
 import { readFavoriteGenres } from "@/lib/favorite-genres";
 import { closeMiniPlayer } from "@/lib/mini-player";
 import {
@@ -21,16 +23,30 @@ import {
   toItem,
   topGenres,
 } from "@/lib/shorts/engine";
-import { shortHref, type InitialShort, type ResolveResult, type ShortCandidate, type ShortItem } from "@/lib/shorts/types";
+import {
+  isAd,
+  shortHref,
+  type AdEntry,
+  type FeedEntry,
+  type InitialShort,
+  type ResolveResult,
+  type ShortCandidate,
+  type ShortItem,
+} from "@/lib/shorts/types";
 import { loadYouTubeApi, YT_STATE, type YTPlayer } from "@/lib/shorts/youtube";
 import type { MediaKind } from "@/lib/media";
+import AdCard, { adsLog } from "./ad-card";
 import ShortCard from "./short-card";
 import ShortsSearch from "./shorts-search";
 
 const SOUND_KEY = "lf_shorts_sound";
 const HINT_KEY = "lf_shorts_swipe_hint";
 const AHEAD = 5;
+type Lang = "fr" | "en";
 
+/** Shorts between two ad cards: 7 to 20, different every time (2–3 in test mode). */
+const nextAdGap = (test: boolean) => (test ? 2 + Math.floor(Math.random() * 2) : 7 + Math.floor(Math.random() * 14));
+let adUid = 0;
 
 const readHistory = (): { kind: MediaKind; id: number }[] => {
   try {
@@ -48,11 +64,11 @@ const readSound = () => {
   }
 };
 
-async function resolveTitles(items: { k: MediaKind; id: number }[]): Promise<ResolveResult[]> {
+async function resolveTitles(items: { k: MediaKind; id: number }[], lang: Lang): Promise<ResolveResult[]> {
   const res = await fetch("/api/shorts/resolve", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: items.map(({ k, id }) => ({ k, id })) }),
+    body: JSON.stringify({ items: items.map(({ k, id }) => ({ k, id })), lang }),
   });
   if (!res.ok) throw new Error(String(res.status));
   return ((await res.json()) as { results: ResolveResult[] }).results;
@@ -67,11 +83,17 @@ async function resolveTitles(items: { k: MediaKind; id: number }[]): Promise<Res
  *   card's video box and reused for every short: sound turned on once stays on.
  * - Each short plays its best ~45 s (skipping studio logos), then the next one.
  * - What comes next is decided in this browser (lib/shorts/engine.ts).
+ * - Titles, descriptions and videos follow the app's language (FR / EN),
+ *   English when a short has nothing in French.
+ * - Ad cards every 7–20 shorts (Adsterra Native Banner / HilltopAds VAST),
+ *   which never scroll away by themselves. Test: /shorts?ads=test.
  */
 export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   const t = useTranslations("shorts");
   const router = useRouter();
-  const [items, setItems] = useState<ShortItem[]>([]);
+  const lang: Lang = useLocale() === "fr" ? "fr" : "en";
+  const langRef = useRef(lang);
+  const [items, setItems] = useState<FeedEntry[]>([]);
   const [active, setActive] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "empty">("loading");
   const [soundOn, setSoundOn] = useState(false);
@@ -84,7 +106,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   const [unavailable, setUnavailable] = useState<Set<string>>(() => new Set());
   const [swipeHint, setSwipeHint] = useState(false);
 
-  const itemsRef = useRef<ShortItem[]>([]);
+  const itemsRef = useRef<FeedEntry[]>([]);
   const activeRef = useRef(0);
   const poolRef = useRef<ShortCandidate[]>([]);
   const roundRef = useRef(0);
@@ -100,6 +122,13 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   const soundRef = useRef(false);
   const userPaused = useRef(false);
   const view = useRef<{ uid: string; at: number; maxTime: number } | null>(null);
+  /** The short loaded in the player: did it really play, did its end already move the feed? */
+  const loaded = useRef<{ uid: string; played: boolean; advanced: boolean } | null>(null);
+  // Ads: shorts since the last ad card, and how many to wait this time.
+  const testAds = useRef(false);
+  const sinceAd = useRef(0);
+  const adGap = useRef(nextAdGap(false));
+  const lastAdFormat = useRef<AdEntry["format"] | null>(null);
   const lastTap = useRef(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -120,6 +149,11 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     soundRef.current = sound;
     setSoundOn(sound);
     seedProfile({ favoriteGenres: readFavoriteGenres(), history: readHistory() });
+    testAds.current = new URLSearchParams(window.location.search).get("ads") === "test";
+    if (testAds.current) {
+      adGap.current = nextAdGap(true);
+      adsLog("test mode: an ad card every 2–3 shorts (admin and ad-free included)");
+    }
     let hint = false;
     try {
       hint = !localStorage.getItem(HINT_KEY);
@@ -138,7 +172,12 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       .slice(0, 3)
       .map((h) => `${h.kind}:${h.id}`)
       .join(",");
-    const params = new URLSearchParams({ genres: topGenres().join(","), history, round: String(roundRef.current) });
+    const params = new URLSearchParams({
+      genres: topGenres().join(","),
+      history,
+      round: String(roundRef.current),
+      lang: langRef.current,
+    });
     const res = await fetch(`/api/shorts/pool?${params}`);
     const { items: pool } = (await res.json()) as { items: ShortCandidate[] };
     const known = new Set(poolRef.current.map((c) => `${c.k}:${c.id}`));
@@ -146,7 +185,71 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     return pool.length;
   }, []);
 
-  const append = useCallback((next: ShortItem[], at?: number) => {
+  /** Which ad formats this visitor gets right now (server's ad control, ad-free time). */
+  const adFormats = useCallback((): AdEntry["format"][] => {
+    if (testAds.current) return ["native", "vast"];
+    if (isAdFreeNow()) return [];
+    const formats: AdEntry["format"][] = [];
+    if (adUnitOn("adsterra") === true) formats.push("native");
+    if (adUnitOn("hilltopads") === true) formats.push("vast");
+    return formats;
+  }, []);
+
+  /** Puts an ad card after every 7–20 shorts (the interval changes each time). */
+  const withAds = useCallback(
+    (shorts: ShortItem[]): FeedEntry[] => {
+      const out: FeedEntry[] = [];
+      for (const short of shorts) {
+        out.push(short);
+        sinceAd.current++;
+        if (sinceAd.current < adGap.current) continue;
+        const formats = adFormats();
+        if (!formats.length) continue;
+        // Alternate the two networks when both are on (a random start).
+        const format =
+          formats.length > 1 && lastAdFormat.current
+            ? (formats.find((f) => f !== lastAdFormat.current) ?? formats[0])
+            : formats[Math.floor(Math.random() * formats.length)];
+        out.push({ kind: "ad", uid: `ad-${adUid++}`, format });
+        lastAdFormat.current = format;
+        sinceAd.current = 0;
+        adGap.current = nextAdGap(testAds.current);
+      }
+      return out;
+    },
+    [adFormats],
+  );
+
+  /** No ad for a card: the other network once, else the card goes (the feed never shows an empty ad). */
+  const onAdFailed = useCallback(
+    (uid: string) => {
+      setItems((list) => {
+        const index = list.findIndex((e) => e.uid === uid);
+        const entry = list[index];
+        if (!isAd(entry)) return list;
+        const next = [...list];
+        if (index < activeRef.current) {
+          // Already behind the visitor: removing it would shift the feed under their finger.
+          next[index] = { ...entry, empty: true };
+          itemsRef.current = next;
+          return next;
+        }
+        const other = adFormats().find((f) => f !== entry.format);
+        if (other && !entry.retry) {
+          adsLog(`${entry.format}: no ad → trying ${other}`);
+          next[index] = { kind: "ad", uid: `ad-${adUid++}`, format: other, retry: true };
+        } else {
+          adsLog(`${entry.format}: no ad → card removed`);
+          next.splice(index, 1);
+        }
+        itemsRef.current = next;
+        return next;
+      });
+    },
+    [adFormats],
+  );
+
+  const append = useCallback((next: FeedEntry[], at?: number) => {
     if (!next.length) return;
     setItems((current) => {
       const list = [...current];
@@ -163,7 +266,10 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       try {
         for (let guard = 0; guard < 5 && itemsRef.current.length - activeRef.current < AHEAD; guard++) {
           if (!poolRef.current.length) await loadPool();
-          const recent = itemsRef.current.slice(-3).map((i) => ({ k: i.k, g: i.genres }) as ShortCandidate);
+          const recent = itemsRef.current
+            .filter((i): i is ShortItem => !isAd(i))
+            .slice(-3)
+            .map((i) => ({ k: i.k, g: i.genres }) as ShortCandidate);
           const picks = nextCandidates(poolRef.current, {
             count: first && guard === 0 ? 3 : 6,
             exclude: excludeRef.current,
@@ -176,7 +282,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
             continue;
           }
           picks.forEach((c) => excludeRef.current.add(`${c.k}:${c.id}`));
-          const results = await resolveTitles(picks).catch(() => [] as ResolveResult[]);
+          const results = await resolveTitles(picks, langRef.current).catch(() => [] as ResolveResult[]);
           const fresh: ShortItem[] = [];
           for (const c of picks) {
             const r = results.find((x) => x.k === c.k && x.id === c.id);
@@ -184,18 +290,19 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
               if (r) markUnplayable(c);
               continue;
             }
-            const video = pickVideo(r.title);
+            const video = pickVideo(r.title, { lang: langRef.current });
             if (video) fresh.push(toItem(r.title, video, c.s));
           }
-          append(fresh);
-          itemsRef.current = [...itemsRef.current, ...fresh];
+          const entries = withAds(fresh);
+          append(entries);
+          itemsRef.current = [...itemsRef.current, ...entries];
         }
       } finally {
         fillingRef.current = false;
         if (!itemsRef.current.length) setStatus("empty");
       }
     },
-    [append, loadPool],
+    [append, loadPool, withAds],
   );
 
   // First shorts: the shared one (link) if any, then the recommendations.
@@ -204,9 +311,9 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     (async () => {
       if (initial) {
         excludeRef.current.add(`${initial.k}:${initial.id}`);
-        const [r] = await resolveTitles([initial]).catch(() => [] as ResolveResult[]);
+        const [r] = await resolveTitles([initial], langRef.current).catch(() => [] as ResolveResult[]);
         if (!cancelled && r?.playable) {
-          const video = pickVideo(r.title, { prefer: initial.v });
+          const video = pickVideo(r.title, { prefer: initial.v, lang: langRef.current });
           if (video) {
             const item = toItem(r.title, video, "link");
             itemsRef.current = [item];
@@ -270,9 +377,12 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
 
   const activeItem = items[active];
 
+  /** A move asked for a card that isn't loaded yet (Ignore / end of a short on the last card): done when it arrives. */
+  const pendingIndex = useRef<number | null>(null);
   const goTo = useCallback((index: number) => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
+    pendingIndex.current = index > itemsRef.current.length - 1 ? index : null;
     const target = Math.max(0, Math.min(index, itemsRef.current.length - 1));
     scroller.scrollTo({ top: target * scroller.clientHeight, behavior: "smooth" });
   }, []);
@@ -283,32 +393,42 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   useEffect(() => {
     onStateRef.current = (state) => {
       if (state === YT_STATE.PLAYING) {
+        if (loaded.current) loaded.current.played = true;
         setNeedTap(false);
         setPaused(false);
         layerRef.current?.style.setProperty("--cover", "0");
         // Very short videos: start from the beginning instead of skipping their logos.
         const player = playerRef.current;
         const item = itemsRef.current[activeRef.current];
-        if (player && item) {
+        if (player && item && !isAd(item)) {
           const duration = player.getDuration();
           if (duration > 0 && duration < item.start + 20 && player.getCurrentTime() > 1.5) player.seekTo(0, true);
         }
       } else if (state === YT_STATE.PAUSED) {
         setPaused(userPaused.current);
       } else if (state === YT_STATE.ENDED) {
-        // Segment over: next short.
-        if (!userPaused.current) goTo(activeRef.current + 1);
+        // Segment over: the next short — exactly one step, only for the short that
+        // really played. YouTube can report "ended" twice, or late (after the next
+        // video was already loaded): those extra events are ignored, so the feed
+        // never skips a short by itself.
+        const current = loaded.current;
+        const item = itemsRef.current[activeRef.current];
+        if (!current || !current.played || current.advanced || userPaused.current) return;
+        if (!item || isAd(item) || item.uid !== current.uid) return;
+        current.advanced = true;
+        const index = itemsRef.current.findIndex((i) => i.uid === current.uid);
+        goTo(index + 1);
       }
     };
     onErrorRef.current = () => {
       // This video can't be played here (embedding disabled…): another video of the title, else the next short.
       const index = activeRef.current;
       const item = itemsRef.current[index];
-      if (!item) return;
+      if (!item || isAd(item)) return;
       markBadVideo(item.video.key);
-      const other = pickVideo(item);
+      const other = pickVideo(item, { lang: langRef.current });
       if (other && other.key !== item.video.key) {
-        setItems((list) => list.map((it, i) => (i === index ? toItem(it, other, it.reason) : it)));
+        setItems((list) => list.map((it, i) => (i === index && !isAd(it) ? toItem(it, other, it.reason) : it)));
       } else {
         goTo(index + 1);
       }
@@ -318,7 +438,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   // Active short → load it in the player, place the player over its box.
   const placeLayer = useCallback(() => {
     const item = itemsRef.current[activeRef.current];
-    const box = item && boxes.current.get(item.uid);
+    const box = item && !isAd(item) ? boxes.current.get(item.uid) : undefined;
     const layer = layerRef.current;
     if (!box || !layer) return;
     const r = box.getBoundingClientRect();
@@ -330,6 +450,15 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     const item = itemsRef.current[activeRef.current];
     const player = playerRef.current;
     if (!item || !playerReady || !player) return;
+    const layer = layerRef.current;
+    if (isAd(item)) {
+      // An ad card: the shorts player waits, hidden; the feed stays here until Ignore / a swipe.
+      loaded.current = null;
+      player.pauseVideo();
+      if (layer) layer.style.visibility = "hidden";
+      return;
+    }
+    if (layer) layer.style.visibility = "visible";
     placeLayer();
     layerRef.current?.style.setProperty("--cover", "1");
     userPaused.current = false;
@@ -339,6 +468,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     } else {
       player.mute();
     }
+    loaded.current = { uid: item.uid, played: false, advanced: false };
     player.loadVideoById({ videoId: item.video.key, startSeconds: item.start, endSeconds: item.end });
     markShown(item);
     view.current = { uid: item.uid, at: Date.now(), maxTime: 0 };
@@ -365,6 +495,39 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       if (v?.uid === item.uid) recordView(item, { dwellMs: Date.now() - v.at, ratio: v.maxTime });
     };
   }, [activeUid, playerReady, placeLayer]);
+
+  // The app's language changed (FR ↔ EN): titles, descriptions and videos follow.
+  useEffect(() => {
+    if (langRef.current === lang) return;
+    langRef.current = lang;
+    const shorts = itemsRef.current.filter((i): i is ShortItem => !isAd(i));
+    if (!shorts.length) return;
+    let cancelled = false;
+    (async () => {
+      const updated = new Map<string, ShortItem>();
+      for (let i = 0; i < shorts.length; i += 8) {
+        const batch = shorts.slice(i, i + 8);
+        const results = await resolveTitles(batch, lang).catch(() => [] as ResolveResult[]);
+        for (const item of batch) {
+          const r = results.find((x) => x.k === item.k && x.id === item.id);
+          if (!r?.playable) continue;
+          // Keep the video when it is already in the new language, else one in it (or English).
+          const video = pickVideo(r.title, { lang, prefer: item.video.lang === lang ? item.video.key : undefined }) ?? item.video;
+          updated.set(item.uid, toItem(r.title, video, item.reason));
+        }
+      }
+      if (!cancelled) setItems((list) => list.map((e) => (!isAd(e) && updated.get(e.uid)) || e));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
+  // The card asked for has arrived: go to it.
+  useEffect(() => {
+    const wanted = pendingIndex.current;
+    if (wanted !== null && items.length > wanted) goTo(wanted);
+  }, [items, goTo]);
 
   // Keep the player on its box (rotation, resize) and fetch more when needed.
   useEffect(() => {
@@ -407,6 +570,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       const index = Math.round(scroller.scrollTop / Math.max(1, scroller.clientHeight));
       layerRef.current?.style.setProperty("--moving", "0");
       if (index !== activeRef.current && index < itemsRef.current.length) {
+        if (pendingIndex.current !== null && index !== pendingIndex.current) pendingIndex.current = null;
         activeRef.current = index;
         setActive(index);
         setNeedTap(false);
@@ -434,7 +598,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
         player.setVolume(100);
         player.playVideo();
         const item = itemsRef.current[activeRef.current];
-        if (item) recordAction(item, "sound");
+        if (item && !isAd(item)) recordAction(item, "sound");
       } else {
         player.mute();
       }
@@ -519,7 +683,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     if (!others.length) return;
     const next = others[Math.floor(Math.random() * others.length)];
     recordAction(item, "replay");
-    setItems((list) => list.map((it, i) => (i === index ? toItem(it, next, it.reason) : it)));
+    setItems((list) => list.map((it, i) => (i === index && !isAd(it) ? toItem(it, next, it.reason) : it)));
   }, []);
 
   /** Search result picked: its shorts play next (after checking it's watchable in French). */
@@ -528,12 +692,12 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       const key = `${c.k}:${c.id}`;
       setSearchPending(key);
       try {
-        const [r] = await resolveTitles([c]);
+        const [r] = await resolveTitles([c], langRef.current);
         if (!r?.playable) {
           setUnavailable((set) => new Set(set).add(key));
           return;
         }
-        const videos = [pickVideo(r.title), ...r.title.videos].filter(
+        const videos = [pickVideo(r.title, { lang: langRef.current }), ...r.title.videos].filter(
           (v, i, all): v is NonNullable<typeof v> => !!v && all.findIndex((x) => x?.key === v.key) === i,
         );
         const fresh = videos.slice(0, 3).map((v) => toItem(r.title, v, "search"));
@@ -581,6 +745,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   const likedMap = useMemo(() => {
     const map: Record<string, boolean> = {};
     for (const item of items) {
+      if (isAd(item)) continue;
       const key = `${item.k}:${item.id}`;
       map[key] = liked[key] ?? isLiked(item);
     }
@@ -599,6 +764,16 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       >
         {items.map((item, index) => (
           <div key={item.uid} className="h-full w-full">
+            {isAd(item) ? (
+              <AdCard
+                entry={item}
+                active={index === active}
+                near={index === active || index === active + 1}
+                soundOn={soundOn}
+                onIgnore={() => goTo(index + 1)}
+                onFailed={onAdFailed}
+              />
+            ) : (
             <ShortCard
               item={item}
               active={index === active}
@@ -626,6 +801,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
               onCta={() => recordAction(item, "cta")}
               onInfo={() => recordAction(item, "info")}
             />
+            )}
           </div>
         ))}
 

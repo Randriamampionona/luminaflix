@@ -1,4 +1,4 @@
-import { dedupe, listCandidates, type Candidate } from "@/lib/discovery";
+import { dedupe, listCandidates as list, toAppLang, type Candidate } from "@/lib/discovery";
 import type { MediaKind } from "@/lib/media";
 import type { ShortCandidate } from "@/lib/shorts/types";
 import { REVALIDATE } from "@/lib/tmdb";
@@ -9,7 +9,7 @@ const tag = (items: Candidate[], s: NonNullable<ShortCandidate["s"]>): ShortCand
 const KINDS = new Set<MediaKind>(["movie", "tv", "anime", "kdrama"]);
 
 /**
- * GET /api/shorts/pool?genres=28,27&history=movie:123,anime:456&round=0
+ * GET /api/shorts/pool?genres=28,27&history=movie:123,anime:456&round=0&lang=fr
  * → { items: ShortCandidate[] } — the titles Lumina Shorts can pick from:
  * trending, popular, now in cinemas, anime, K-dramas, the visitor's favourite
  * genres and "because you watched" (TMDB recommendations of recent titles).
@@ -30,6 +30,9 @@ export async function GET(request: Request) {
     .filter(([k, id]) => KINDS.has(k as MediaKind) && /^\d{1,9}$/.test(id ?? ""))
     .slice(0, 3) as [MediaKind, string][];
 
+  const lang = toAppLang(url.searchParams.get("lang"));
+  // Every list in the feed's language.
+  const listCandidates: typeof list = (path, params, options) => list(path, params, { ...options, lang });
   const page = (n: number) => n + round * 3;
   const lists = await Promise.all([
     // "Because you watched": first, so these keep their tag after dedupe.

@@ -2309,6 +2309,19 @@
       "point3": "« Regarder » en un tap",
       "cta": "Découvrir Lumina Shorts",
       "later": "Plus tard"
+    },
+    "ads": {
+      "label": "Sponsorisé",
+      "supports": "Les annonces gardent LuminaFlix gratuit",
+      "title": "Annonce",
+      "body": "Touchez « En savoir plus » pour découvrir l'offre, ou « Ignorer » pour revenir aux shorts.",
+      "learnMore": "En savoir plus",
+      "ignore": "Ignorer",
+      "loading": "Chargement de l'annonce…",
+      "mute": "Couper le son",
+      "unmute": "Activer le son",
+      "replay": "Revoir",
+      "empty": "Pas d'annonce pour le moment — glissez pour continuer."
     }
   },
   "seoPages": {

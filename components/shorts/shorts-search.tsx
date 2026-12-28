@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Loader2, Search, Star, X } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { tmdbImage } from "@/lib/media";
 import type { ShortCandidate } from "@/lib/shorts/types";
@@ -27,6 +27,7 @@ export default function ShortsSearch({
 }) {
   const t = useTranslations("shorts.search");
   const tk = useTranslations("shorts.kinds");
+  const locale = useLocale();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ShortCandidate[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -43,7 +44,7 @@ export default function ShortsSearch({
     const controller = new AbortController();
     const timer = setTimeout(() => {
       setLoading(true);
-      fetch(`/api/shorts/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+      fetch(`/api/shorts/search?q=${encodeURIComponent(q)}&lang=${locale === "fr" ? "fr" : "en"}`, { signal: controller.signal })
         .then((r) => r.json() as Promise<{ items: ShortCandidate[] }>)
         .then((d) => setResults(d.items))
         .catch(() => {})
@@ -53,7 +54,7 @@ export default function ShortsSearch({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, locale]);
 
   return (
     <div

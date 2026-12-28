@@ -14,6 +14,23 @@ const SCRIPT_SRC = `https://brijmohan.org/21/${AD_KEY}`;
  * time the slot appears (also after navigating between pages — a script written
  * in the page would only run on the first one). Use one slot per page.
  */
+/** The Native Banner's ad, if it has loaded (its container holds the ad's links / images). */
+export function adsterraNativeLoaded() {
+  const container = document.getElementById(`container-${AD_KEY}`);
+  return !!container?.querySelector("a[href], iframe, img");
+}
+
+/**
+ * Clicks the Native Banner's (first) ad — for buttons like "Learn more" next to it
+ * (Lumina Shorts ad cards). Returns false when there is nothing to click.
+ */
+export function clickAdsterraNative(): boolean {
+  const link = document.getElementById(`container-${AD_KEY}`)?.querySelector<HTMLAnchorElement>("a[href]");
+  if (!link) return false;
+  link.click();
+  return true;
+}
+
 export default function AdsterraNativeBanner() {
   const hostRef = useRef<HTMLDivElement>(null);
 
