@@ -33,7 +33,7 @@ import {
   type ShortCandidate,
   type ShortItem,
 } from "@/lib/shorts/types";
-import { loadYouTubeApi, YT_STATE, type YTPlayer } from "@/lib/shorts/youtube";
+import { loadYouTubeApi, YT_STATE, ytThumb, type YTPlayer } from "@/lib/shorts/youtube";
 import type { MediaKind } from "@/lib/media";
 import AdCard, { adsLog } from "./ad-card";
 import ShortCard from "./short-card";
@@ -79,8 +79,13 @@ async function resolveTitles(items: { k: MediaKind; id: number }[], lang: Lang):
  * teasers, trailers and behind-the-scenes videos, only for titles that can be
  * watched in French on LuminaFlix, each with a "Watch now" button.
  *
- * - One YouTube player for the whole feed, laid (fixed) over the active
- *   card's video box and reused for every short: sound turned on once stays on.
+ * - One YouTube player for the whole feed, placed inside the scrolling feed
+ *   over the active card's video box (so it slides with the card and keeps
+ *   playing during a swipe) and reused for every short: sound turned on once
+ *   stays on.
+ * - Starts on its own: muted (the only autoplay every browser allows), with
+ *   retries; the sound the visitor turned on earlier comes back at their first
+ *   touch / key press.
  * - Each short plays its best ~45 s (skipping studio logos), then the next one.
  * - What comes next is decided in this browser (lib/shorts/engine.ts).
  * - Titles, descriptions and videos follow the app's language (FR / EN),
@@ -119,7 +124,11 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   const progressEl = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const [playerReady, setPlayerReady] = useState(false);
+  /** Sound actually on in the player. */
   const soundRef = useRef(false);
+  /** Sound the visitor turned on earlier this session (restored at their first touch). */
+  const wantSound = useRef(false);
+  const coverRef = useRef<HTMLImageElement>(null);
   const userPaused = useRef(false);
   const view = useRef<{ uid: string; at: number; maxTime: number } | null>(null);
   /** The short loaded in the player: did it really play, did its end already move the feed? */
@@ -145,9 +154,13 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     const html = document.documentElement;
     const previous = html.style.overflow;
     html.style.overflow = "hidden";
-    const sound = readSound();
-    soundRef.current = sound;
-    setSoundOn(sound);
+    // Sound from earlier in this session: right away if the page already had a tap
+    // / click (coming from another page of the app), else at the first touch —
+    // browsers never autoplay with sound on a fresh page.
+    wantSound.current = readSound();
+    const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+    soundRef.current = wantSound.current && !!activated;
+    setSoundOn(soundRef.current);
     seedProfile({ favoriteGenres: readFavoriteGenres(), history: readHistory() });
     testAds.current = new URLSearchParams(window.location.search).get("ads") === "test";
     if (testAds.current) {
@@ -396,7 +409,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
         if (loaded.current) loaded.current.played = true;
         setNeedTap(false);
         setPaused(false);
-        layerRef.current?.style.setProperty("--cover", "0");
+        if (coverRef.current) coverRef.current.style.opacity = "0";
         // Very short videos: start from the beginning instead of skipping their logos.
         const player = playerRef.current;
         const item = itemsRef.current[activeRef.current];
@@ -440,9 +453,18 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     const item = itemsRef.current[activeRef.current];
     const box = item && !isAd(item) ? boxes.current.get(item.uid) : undefined;
     const layer = layerRef.current;
-    if (!box || !layer) return;
+    const scroller = scrollerRef.current;
+    if (!box || !layer || !scroller) return;
+    // Position inside the scrolling feed (not on the screen): the player scrolls
+    // natively with its card, no JavaScript during the swipe.
     const r = box.getBoundingClientRect();
-    Object.assign(layer.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const s = scroller.getBoundingClientRect();
+    Object.assign(layer.style, {
+      top: `${r.top - s.top + scroller.scrollTop}px`,
+      left: `${r.left - s.left + scroller.scrollLeft}px`,
+      width: `${r.width}px`,
+      height: `${r.height}px`,
+    });
   }, []);
 
   const activeUid = activeItem?.uid;
@@ -460,7 +482,11 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     }
     if (layer) layer.style.visibility = "visible";
     placeLayer();
-    layerRef.current?.style.setProperty("--cover", "1");
+    // The short's thumbnail over the player until the video really plays.
+    if (coverRef.current) {
+      coverRef.current.src = ytThumb(item.video.key);
+      coverRef.current.style.opacity = "1";
+    }
     userPaused.current = false;
     if (soundRef.current) {
       player.unMute();
@@ -470,13 +496,29 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     }
     loaded.current = { uid: item.uid, played: false, advanced: false };
     player.loadVideoById({ videoId: item.video.key, startSeconds: item.start, endSeconds: item.end });
+    player.playVideo();
     markShown(item);
     view.current = { uid: item.uid, at: Date.now(), maxTime: 0 };
     if (progressEl.current) progressEl.current.style.width = "0%";
-    // Autoplay refused (some phones): ask for a tap.
+    // Autoplay: if the video hasn't started (sound refused, slow phone…), start it
+    // again muted — always allowed. Only if it still can't, ask for a tap.
+    const started = () => {
+      const state = player.getPlayerState();
+      return state === YT_STATE.PLAYING || state === YT_STATE.BUFFERING || userPaused.current;
+    };
+    const retry = () => {
+      if (started()) return;
+      if (soundRef.current) {
+        soundRef.current = false;
+        setSoundOn(false);
+      }
+      player.mute();
+      player.playVideo();
+    };
+    const retries = [setTimeout(retry, 1200), setTimeout(retry, 3000)];
     const blocked = setTimeout(() => {
-      if (player.getPlayerState() !== YT_STATE.PLAYING && !userPaused.current) setNeedTap(true);
-    }, 3500);
+      if (!started()) setNeedTap(true);
+    }, 6500);
     // Segment progress.
     const tick = setInterval(() => {
       const time = player.getCurrentTime?.() ?? 0;
@@ -488,6 +530,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       if (progressEl.current) progressEl.current.style.width = `${ratio * 100}%`;
     }, 250);
     return () => {
+      retries.forEach(clearTimeout);
       clearTimeout(blocked);
       clearInterval(tick);
       // Leaving this short: what the visitor did with it.
@@ -556,7 +599,6 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
   const onScroll = useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    layerRef.current?.style.setProperty("--moving", "1");
     if (swipeHint) {
       setSwipeHint(false);
       try {
@@ -566,9 +608,15 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       }
     }
     if (settleTimer.current) clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => {
-      const index = Math.round(scroller.scrollTop / Math.max(1, scroller.clientHeight));
-      layerRef.current?.style.setProperty("--moving", "0");
+    const settle = () => {
+      const height = Math.max(1, scroller.clientHeight);
+      const index = Math.round(scroller.scrollTop / height);
+      // Still between two cards (finger holding the swipe, snap animation running):
+      // nothing changes yet — the current short keeps playing where it is.
+      if (Math.abs(scroller.scrollTop - index * height) > 4) {
+        settleTimer.current = setTimeout(settle, 120);
+        return;
+      }
       if (index !== activeRef.current && index < itemsRef.current.length) {
         if (pendingIndex.current !== null && index !== pendingIndex.current) pendingIndex.current = null;
         activeRef.current = index;
@@ -578,7 +626,8 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
       } else {
         placeLayer();
       }
-    }, 120);
+    };
+    settleTimer.current = setTimeout(settle, 120);
   }, [placeLayer, swipeHint]);
 
   /* ---------- Actions ---------- */
@@ -586,6 +635,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     (on: boolean) => {
       const player = playerRef.current;
       soundRef.current = on;
+      wantSound.current = on;
       setSoundOn(on);
       try {
         sessionStorage.setItem(SOUND_KEY, on ? "1" : "0");
@@ -605,6 +655,20 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     },
     [],
   );
+
+  // Sound turned on earlier this session: back at the visitor's first touch / key
+  // press anywhere (a real gesture — the only thing browsers accept for sound).
+  useEffect(() => {
+    const restore = (event: Event) => {
+      if (!wantSound.current || soundRef.current) return;
+      // A tap on the short itself handles the sound on its own (first tap = sound on).
+      if ((event.target as Element | null)?.closest?.("[data-tap-layer]")) return;
+      turnSoundOn(true);
+    };
+    const events = ["pointerup", "touchend", "keydown"] as const;
+    events.forEach((e) => window.addEventListener(e, restore, true));
+    return () => events.forEach((e) => window.removeEventListener(e, restore, true));
+  }, [turnSoundOn]);
 
   const togglePause = useCallback(() => {
     const player = playerRef.current;
@@ -762,6 +826,23 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
         onScroll={onScroll}
         className="no-scrollbar absolute inset-0 snap-y snap-mandatory overflow-y-scroll overscroll-contain"
       >
+        {/* The single YouTube player, over the active card's video box. It lives in the
+            scrolling feed, so during a swipe it moves with its card and keeps playing. */}
+        <div
+          ref={layerRef}
+          aria-hidden
+          className="pointer-events-none absolute z-15 overflow-hidden bg-black [&_iframe]:h-full [&_iframe]:w-full"
+          // A real size from the start: YouTube doesn't autoplay tiny / zero-size players.
+          style={{ top: 0, left: 0, width: "100%", aspectRatio: "16 / 9" }}
+        >
+          <div ref={hostRef} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube thumbnail (the image loader is TMDB-only) */}
+          <img
+            ref={coverRef}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full scale-[1.34] object-cover transition-opacity duration-300"
+          />
+        </div>
         {items.map((item, index) => (
           <div key={item.uid} className="h-full w-full">
             {isAd(item) ? (
@@ -827,18 +908,6 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
             <Loader2 className="h-5 w-5 animate-spin text-white/40" aria-hidden />
           </div>
         )}
-      </div>
-
-      {/* The single YouTube player, laid over the active card's video box */}
-      <div
-        ref={layerRef}
-        aria-hidden
-        className="pointer-events-none fixed z-15 overflow-hidden bg-transparent opacity-[calc(1-var(--moving,0))] transition-opacity duration-150 [&_iframe]:h-full [&_iframe]:w-full"
-        style={{ top: 0, left: 0, width: 0, height: 0 }}
-      >
-        <div className="h-full w-full opacity-[calc(1-var(--cover,1))] transition-opacity duration-300">
-          <div ref={hostRef} />
-        </div>
       </div>
 
       {/* Top bar */}

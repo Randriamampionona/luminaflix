@@ -90,7 +90,7 @@ function ShortCard({
       {/* The 9:16 column */}
       <div className="absolute inset-0 mx-auto w-full max-w-[calc(100dvh*0.5625)] md:my-3 md:h-[calc(100%-1.5rem)] md:overflow-hidden md:rounded-3xl md:bg-black/30 md:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] md:ring-1 md:ring-white/10">
         {/* Tap layer: sound / pause / double-tap like */}
-        <div data-no-smartlink className="absolute inset-0 z-10 cursor-pointer" onClick={onTap} aria-hidden />
+        <div data-no-smartlink data-tap-layer className="absolute inset-0 z-10 cursor-pointer" onClick={onTap} aria-hidden />
 
         {/* Video type + name, and "another video of this title" */}
         <div className="pointer-events-none absolute inset-x-0 top-[4.25rem] z-20 flex items-center gap-2 px-4">
