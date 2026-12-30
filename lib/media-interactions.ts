@@ -22,6 +22,9 @@ export interface MediaInteraction {
   isFavorite: boolean;
 }
 
+/** No likes, no reaction: shown to crawlers and when the counts can't be read. */
+export const EMPTY_INTERACTION: MediaInteraction = { likes: 0, dislikes: 0, reaction: null, isFavorite: false };
+
 type ActionError = { success: false; error: "UNAUTHORIZED" | "INVALID" | "FAILED" };
 export type ReactionResult = { success: true; interaction: Omit<MediaInteraction, "isFavorite"> } | ActionError;
 export type FavoriteResult = { success: true; added: boolean } | ActionError;

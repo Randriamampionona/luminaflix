@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { titleMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { getKDramaDetails, getSeasonEpisodes } from "@/action/get-kdrama-details.action";
-import { getMediaInteraction } from "@/action/stream-actions";
 import EpisodePlayView, { parseEpisodeParams } from "@/components/media/episode-play-view";
 import CommunityWatch, { communityMetadata } from "@/components/community/community-watch";
 import { isCommunityId } from "@/lib/community/types";
@@ -43,8 +42,6 @@ export default async function KDramaPlayPage({ params, searchParams }: { params:
   if (isCommunityId(id)) return <CommunityWatch id={id} route="kdrama" />;
   const { season, episode } = parseEpisodeParams(s, e);
   const [drama, episodes] = await Promise.all([getKDramaDetails(id), getSeasonEpisodes(id, season)]);
-  // Not awaited: streams into the player's action bar.
-  const interaction = getMediaInteraction({ mediaId: id, type: "K_DRAMA", season, episode });
 
   return (
     <EpisodePlayView
@@ -52,7 +49,6 @@ export default async function KDramaPlayPage({ params, searchParams }: { params:
       episodes={episodes}
       season={season}
       episode={episode}
-      interaction={interaction}
       path="k-drama"
     />
   );

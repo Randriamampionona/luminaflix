@@ -2,10 +2,13 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { revalidateTag } from "next/cache";
+import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { getDb, logFirebaseError } from "@/lib/firebase-admin";
+import { isBot } from "@/lib/analytics/user-agent";
 import { favoritesTag, reactionsTag, readFavorites, readReactions } from "@/lib/firestore-cache";
 import {
+  EMPTY_INTERACTION,
   MEDIA_TYPES,
   reactionDocId,
   type MediaInteraction,
@@ -72,7 +75,7 @@ function toInteraction(
   };
 }
 
-const EMPTY: MediaInteraction = { likes: 0, dislikes: 0, reaction: null, isFavorite: false };
+const EMPTY = EMPTY_INTERACTION;
 
 /** The player must never wait on a stuck Firestore connection. */
 const READ_TIMEOUT_MS = 4000;
@@ -93,10 +96,15 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-/** Initial state for the player buttons (called by the watch pages). */
+/**
+ * Initial state for the player buttons (GET /api/media/interaction, called by
+ * the browser). Crawlers get zeros without touching Firestore: they open
+ * thousands of player pages a day and each read counts against the quota.
+ */
 export async function getMediaInteraction(input: MediaRef): Promise<MediaInteraction> {
   const ref = normalize(input);
   if (!ref) return EMPTY;
+  if (isBot((await headers()).get("user-agent"))) return EMPTY;
 
   // Never rejects: the promise is handed to a client component, so any
   // failure must resolve to a usable (empty) state instead of an error page.

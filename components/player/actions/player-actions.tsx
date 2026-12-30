@@ -1,33 +1,61 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/layout/skeletons";
 import { useMediaActions } from "@/hooks/use-media-actions";
-import type { MediaInteraction, MediaRef } from "@/lib/media-interactions";
+import { isBot } from "@/lib/analytics/user-agent";
+import { EMPTY_INTERACTION, type MediaInteraction, type MediaRef } from "@/lib/media-interactions";
 import DislikeButton from "./dislike-button";
 import FavoriteButton from "./favorite-button";
 import LikeButton from "./like-button";
 
 interface PlayerActionsProps {
   mediaRef: MediaRef;
-  /**
-   * Started on the server and *not* awaited there: the page and the player
-   * render immediately and only this bar waits (behind its skeleton) for the
-   * Firestore read.
-   */
-  interaction: Promise<MediaInteraction>;
+}
+
+/**
+ * Loads the counts from the browser (GET /api/media/interaction), not while
+ * the page renders on the server. Crawlers (GPTBot, ClaudeBot, Googlebot…)
+ * open thousands of player pages a day: rendered on the server, each one cost
+ * a Firestore read. Crawlers don't run this code (or are recognised and
+ * skipped, here and on the server), so their visits cost nothing.
+ */
+function useInteraction({ mediaId, type, season, episode }: MediaRef) {
+  const [interaction, setInteraction] = useState<MediaInteraction | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load: Promise<MediaInteraction> =
+      isBot(navigator.userAgent) || navigator.webdriver
+        ? Promise.resolve(EMPTY_INTERACTION)
+        : fetch(
+            `/api/media/interaction?${new URLSearchParams({
+              type,
+              id: mediaId,
+              ...(season != null ? { s: String(season) } : {}),
+              ...(episode != null ? { e: String(episode) } : {}),
+            })}`,
+            { cache: "no-store", signal: controller.signal },
+          )
+            .then((res) => (res.ok ? (res.json() as Promise<MediaInteraction>) : EMPTY_INTERACTION))
+            .catch(() => EMPTY_INTERACTION);
+    load.then((value) => {
+      if (!controller.signal.aborted) setInteraction(value);
+    });
+    return () => controller.abort();
+  }, [mediaId, type, season, episode]);
+
+  return interaction;
 }
 
 /**
  * Like / Dislike / Favorite bar under the player. Render with a `key` per
  * title/episode so the state resets when the user moves to another episode.
  */
-export default function PlayerActions(props: PlayerActionsProps) {
-  return (
-    <Suspense fallback={<PlayerActionsSkeleton />}>
-      <PlayerActionsBar {...props} />
-    </Suspense>
-  );
+export default function PlayerActions({ mediaRef }: PlayerActionsProps) {
+  const initial = useInteraction(mediaRef);
+  if (!initial) return <PlayerActionsSkeleton />;
+  return <PlayerActionsBar mediaRef={mediaRef} initial={initial} />;
 }
 
 function PlayerActionsSkeleton() {
@@ -39,8 +67,7 @@ function PlayerActionsSkeleton() {
   );
 }
 
-function PlayerActionsBar({ mediaRef, interaction }: PlayerActionsProps) {
-  const initial = use(interaction);
+function PlayerActionsBar({ mediaRef, initial }: PlayerActionsProps & { initial: MediaInteraction }) {
   const { state, pending, ready, like, dislike, favorite } = useMediaActions(mediaRef, initial);
   // Only disabled until Clerk has loaded; while a request is in flight the
   // hook ignores extra clicks, so the optimistic state stays fully visible.

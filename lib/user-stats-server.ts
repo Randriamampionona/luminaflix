@@ -83,7 +83,7 @@ interface RankedUser extends UserStats {
   badges: string[];
 }
 
-/** Top users by points (cached 10 min). Users who hid themselves from public lists are skipped. */
+/** Top users by points (cached 1 h: up to 70 reads per refresh). Users who hid themselves from public lists are skipped. */
 export const getLeaderboard = unstable_cache(
   async (limit: number): Promise<RankedUser[]> => {
     try {
@@ -109,7 +109,7 @@ export const getLeaderboard = unstable_cache(
     }
   },
   ["user-leaderboard-v1"],
-  { revalidate: 600 },
+  { revalidate: 3600 },
 );
 
 /** One user's stats (not cached: 1 read, only for the signed-in user's own page). */

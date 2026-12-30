@@ -6,7 +6,6 @@ import { AlertCircle, ArrowRight, Search, Sparkles } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { getFallbackMovie } from "@/action/get-fallback-movies.action";
 import { getMovieData } from "@/action/get-movie-data.action";
-import { getMediaInteraction } from "@/action/stream-actions";
 import { PageShell } from "@/components/layout/page-shell";
 import StreamPlayer from "@/components/player/stream-player";
 import RecommendationsRow from "@/components/recommendations-row";
@@ -150,8 +149,6 @@ export default async function WatchPage({ params, searchParams }: { params: Para
         overview={movie.overview}
         releaseYear={movie.release_date?.slice(0, 4) || null}
         rating={movie.vote_average || null}
-        // Not awaited: the player shows now, the action bar streams in.
-        interaction={getMediaInteraction({ mediaId: String(movie.id), type: "MOVIE" })}
       />
 
       <PageAd />

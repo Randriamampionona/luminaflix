@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { titleMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { getAnimeDetails, getAnimeSeasonEpisodes } from "@/action/get-anime-details.action";
-import { getMediaInteraction } from "@/action/stream-actions";
 import EpisodePlayView, { parseEpisodeParams } from "@/components/media/episode-play-view";
 import CommunityWatch, { communityMetadata } from "@/components/community/community-watch";
 import { isCommunityId } from "@/lib/community/types";
@@ -43,8 +42,6 @@ export default async function AnimePlayPage({ params, searchParams }: { params: 
   if (isCommunityId(id)) return <CommunityWatch id={id} route="anime" />;
   const { season, episode } = parseEpisodeParams(s, e);
   const [anime, episodes] = await Promise.all([getAnimeDetails(id), getAnimeSeasonEpisodes(id, season)]);
-  // Not awaited: streams into the player's action bar.
-  const interaction = getMediaInteraction({ mediaId: id, type: "ANIME", season, episode });
 
   return (
     <EpisodePlayView
@@ -52,7 +49,6 @@ export default async function AnimePlayPage({ params, searchParams }: { params: 
       episodes={episodes}
       season={season}
       episode={episode}
-      interaction={interaction}
       path="anime"
     />
   );

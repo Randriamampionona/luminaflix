@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { getMediaInteraction } from "@/action/stream-actions";
 import PageAd from "@/components/ads/page-ad";
 import CommunityPlayer from "@/components/community/community-player";
 import CommunityRow from "@/components/community/community-row";
@@ -79,7 +78,6 @@ export default async function CommunityWatch({ id, route }: { id: string; route:
   if (video.category !== route) redirect(communityWatchHref(video));
 
   const title = communityDisplayTitle(video);
-  const interaction = getMediaInteraction({ mediaId: video.id, type: "MOVIE" });
   const more = (await findApprovedCommunity({ category: video.category }))
     .filter((v) => v.id !== video.id)
     .slice(0, 18)
@@ -149,7 +147,7 @@ export default async function CommunityWatch({ id, route }: { id: string; route:
             <p className="text-[11px] text-fg-subtle">
               {t("server")} · {t("reportHint")}
             </p>
-            <PlayerActions key={video.id} mediaRef={{ mediaId: video.id, type: "MOVIE" }} interaction={interaction} />
+            <PlayerActions key={video.id} mediaRef={{ mediaId: video.id, type: "MOVIE" }} />
           </div>
         </div>
 

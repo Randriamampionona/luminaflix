@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomInt } from "node:crypto";
 import admin from "firebase-admin";
 import { revalidateTag, unstable_cache } from "next/cache";
+import { cache } from "react";
 import { getDb, logFirebaseError } from "@/lib/firebase-admin";
 import type { CommunityCategory, CommunityStatus, CommunityVideo } from "./types";
 
@@ -69,7 +70,11 @@ async function listByStatus(status: CommunityStatus, limit = 1000) {
   return snap.docs.map((d) => fromDoc(d.data())).sort(byNewest);
 }
 
-/** Approved uploads, newest first (cached 2 min, refreshed at once on every review). */
+/**
+ * Approved uploads, newest first. Reads every approved document, so cached
+ * 10 min (crawlers keep the home / search pages busy all day); refreshed at
+ * once on every upload and review anyway.
+ */
 export const getApprovedCommunity = unstable_cache(
   async () => {
     try {
@@ -80,7 +85,7 @@ export const getApprovedCommunity = unstable_cache(
     }
   },
   ["community-approved-v1"],
-  { revalidate: 120, tags: [COMMUNITY_TAG] },
+  { revalidate: 600, tags: [COMMUNITY_TAG] },
 );
 
 /** Approved uploads filtered by category and text. */
@@ -97,7 +102,8 @@ export async function findApprovedCommunity({ category, query }: { category?: Co
   });
 }
 
-export async function getCommunityVideo(id: string) {
+/** One upload. Deduplicated per request: the page and its metadata share 1 read. */
+export const getCommunityVideo = cache(async (id: string) => {
   try {
     const snap = await getDb().collection(VIDEOS).doc(id).get();
     return snap.exists ? fromDoc(snap.data()!) : null;
@@ -105,7 +111,7 @@ export async function getCommunityVideo(id: string) {
     logFirebaseError("community", error);
     return null;
   }
-}
+});
 
 export async function getCommunityVideos(ids: string[]) {
   if (!ids.length) return [] as CommunityVideo[];

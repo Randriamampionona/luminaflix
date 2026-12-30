@@ -17,7 +17,6 @@ import ShareCard from "@/components/share/share-card";
 import GuardProtocol from "@/components/guard-protocol";
 import SignalMonitor from "@/components/signal-monitor";
 import { tmdbImage } from "@/lib/media";
-import type { MediaInteraction } from "@/lib/media-interactions";
 import PlayerActions from "./actions/player-actions";
 import AdsNoticeModal from "./ads-notice-modal";
 import FrNotifyStrip from "./fr-notify-strip";
@@ -41,8 +40,6 @@ interface StreamPlayerProps {
   releaseYear?: string | null;
   rating?: number | null;
   episodeName?: string | null;
-  /** Like/dislike/favorite state, started on the server (not awaited). */
-  interaction: Promise<MediaInteraction>;
 }
 
 type LockableOrientation = ScreenOrientation & {
@@ -80,7 +77,6 @@ export default function StreamPlayer({
   releaseYear,
   rating,
   episodeName,
-  interaction,
 }: StreamPlayerProps) {
   const t = useTranslations("player");
   const groups = PLAYER_CONFIG[kind];
@@ -592,7 +588,6 @@ export default function StreamPlayer({
           <PlayerActions
             key={`${kind}-${mediaId}-${season ?? ""}-${episode ?? ""}`}
             mediaRef={{ mediaId, type: REACTION_TYPE[kind], season, episode }}
-            interaction={interaction}
           />
         </div>
 

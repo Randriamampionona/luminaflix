@@ -10,7 +10,6 @@ import { RowSkeleton } from "@/components/skeletons/home-skeletons";
 import { Suspense } from "react";
 import { type } from "@/lib/typography";
 import { cn } from "@/lib/utils";
-import type { MediaInteraction } from "@/lib/media-interactions";
 import type { AnimeEpisode } from "@/typing";
 import PageAd from "@/components/ads/page-ad";
 
@@ -32,14 +31,12 @@ export default async function EpisodePlayView({
   season,
   episode,
   path,
-  interaction,
 }: {
   series: SeriesDetails | null;
   episodes: AnimeEpisode[];
   season: number;
   episode: number;
   path: "anime" | "k-drama" | "tv-shows";
-  interaction: Promise<MediaInteraction>;
 }) {
   const t = await getTranslations("details");
 
@@ -108,7 +105,6 @@ export default async function EpisodePlayView({
         releaseYear={series.first_air_date?.slice(0, 4) || null}
         rating={series.vote_average || null}
         episodeName={current?.name}
-        interaction={interaction}
       />
 
       <section className="flex items-start gap-6 rounded-[2.5rem] border border-line bg-elevated/20 p-6 backdrop-blur-sm sm:p-8">
