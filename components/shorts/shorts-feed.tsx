@@ -44,8 +44,15 @@ const HINT_KEY = "lf_shorts_swipe_hint";
 const AHEAD = 5;
 type Lang = "fr" | "en";
 
-/** Shorts between two ad cards: 7 to 20, different every time (2–3 in test mode). */
-const nextAdGap = (test: boolean) => (test ? 2 + Math.floor(Math.random() * 2) : 7 + Math.floor(Math.random() * 14));
+/**
+ * Shorts between two ad cards: 3 to 5, never the same gap twice in a row so the
+ * rhythm isn't predictable (2–3 in test mode).
+ */
+const nextAdGap = (test: boolean, previous?: number) => {
+  const [min, max] = test ? [2, 3] : [3, 5];
+  const options = Array.from({ length: max - min + 1 }, (_, i) => min + i).filter((n) => n !== previous);
+  return options[Math.floor(Math.random() * options.length)];
+};
 let adUid = 0;
 
 const readHistory = (): { kind: MediaKind; id: number }[] => {
@@ -90,7 +97,7 @@ async function resolveTitles(items: { k: MediaKind; id: number }[], lang: Lang):
  * - What comes next is decided in this browser (lib/shorts/engine.ts).
  * - Titles, descriptions and videos follow the app's language (FR / EN),
  *   English when a short has nothing in French.
- * - Ad cards every 7–20 shorts (Adsterra Native Banner / HilltopAds VAST),
+ * - Ad cards every 3–5 shorts (Adsterra Native Banner / HilltopAds VAST),
  *   which never scroll away by themselves. Test: /shorts?ads=test.
  */
 export default function ShortsFeed({ initial }: { initial: InitialShort }) {
@@ -208,7 +215,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
     return formats;
   }, []);
 
-  /** Puts an ad card after every 7–20 shorts (the interval changes each time). */
+  /** Puts an ad card after every 3–5 shorts (the interval changes each time). */
   const withAds = useCallback(
     (shorts: ShortItem[]): FeedEntry[] => {
       const out: FeedEntry[] = [];
@@ -226,7 +233,7 @@ export default function ShortsFeed({ initial }: { initial: InitialShort }) {
         out.push({ kind: "ad", uid: `ad-${adUid++}`, format });
         lastAdFormat.current = format;
         sinceAd.current = 0;
-        adGap.current = nextAdGap(testAds.current);
+        adGap.current = nextAdGap(testAds.current, adGap.current);
       }
       return out;
     },
